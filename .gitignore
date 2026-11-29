@@ -1,0 +1,30 @@
+# Local AI assistant instructions and configuration
+AGENTS.md
+AGENTS.override.md
+.agents/
+.codex/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Java / Maven
+target/
+*.class
+
+# Node.js / Vite
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
