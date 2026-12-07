@@ -1,0 +1,65 @@
+.board { padding-block: clamp(32px, 6vw, 70px); }
+
+.board h1 {
+  margin: 0 0 24px;
+  font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -.046em;
+}
+
+.board-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: 0 2px 4px #18253908;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--tab-ink);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs [data-state="OPEN"] {
+  --tab-ink: #146546;
+  --tab-surface: #edf8f1;
+  --tab-border: #96ccb2;
+  --tab-icon: url('./icons/git-pull-request-16.svg');
+}
+
+.tabs [data-state="CLOSE"] {
+  --tab-ink: #9c343c;
+  --tab-surface: #fdf1f1;
+  --tab-border: #e9adb1;
+  --tab-icon: url('./icons/git-pull-request-closed-16.svg');
+}
+
+.tabs button:hover { background: var(--tab-surface); }
+
+.tabs button[aria-selected="true"] {
+  border-color: var(--tab-border);
+  background: var(--tab-surface);
+}
+
+.tab-status-icon {
+  flex: 0 0 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask: var(--tab-icon) center / contain no-repeat;
+}
