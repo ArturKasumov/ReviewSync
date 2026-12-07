@@ -1,0 +1,72 @@
+.topbar {
+  color: #f7faff;
+  background:
+    linear-gradient(#4fa8e01a 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, #4fa8e01a 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(ellipse 150px 78px at max(65px, calc((100% - 940px) / 2)) center, #0c3f42, transparent),
+    #061526;
+  border-bottom: 1px solid #17334c;
+}
+
+.topbar-inner {
+  min-height: 92px;
+  padding-block: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 16px);
+  font-size: clamp(1.5rem, 4vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+
+.brand-mark {
+  display: block;
+  flex: none;
+  width: clamp(58px, 8vw, 94px);
+  height: auto;
+  overflow: visible;
+}
+
+.brand-check {
+  fill: #69f5aa;
+  filter: drop-shadow(0 0 8px #42ecab80);
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding: 6px 10px;
+  border: 1px solid #36536e;
+  border-radius: 6px;
+  background: #0c2034;
+  color: #e0e7f6;
+  font-size: .81rem;
+}
+
+.connection-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a7b9e4;
+}
+
+.connection--connected .connection-dot { background: #71deb1; }
+
+.connection--reconnecting .connection-dot { background: #f3bb61; }
+
+@media (max-width: 420px) {
+  .topbar-inner { min-height: 76px; gap: 8px 12px; }
+  .brand { font-size: 1.3rem; }
+  .brand-mark { width: 48px; }
+}
