@@ -1,6 +1,7 @@
 package io.github.arturkasumov.reviewsync.service;
 
 import io.github.arturkasumov.reviewsync.config.GitLabWebhookProperties;
+import io.github.arturkasumov.reviewsync.domain.MergeRequest;
 import io.github.arturkasumov.reviewsync.dto.MergeRequestStatusChange;
 import io.github.arturkasumov.reviewsync.dto.event.MergeRequestStatusChangedEvent;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestPageResponse;
@@ -9,6 +10,7 @@ import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,12 +50,12 @@ public class MergeRequestService {
 
     @Transactional(readOnly = true)
     public MergeRequestPageResponse getMergeRequests(GitLabMergeRequestStatus status, PageRequest pageRequest) {
-        var mergeRequests = repository.findByProjectsAndStatus(
+        Slice<MergeRequest> mergeRequests = repository.findByProjectsAndStatus(
                 projectIds,
                 status,
                 pageRequest);
 
-        var response = mergeRequests.map(mergeRequest -> new MergeRequestResponse(
+        Slice<MergeRequestResponse> response = mergeRequests.map(mergeRequest -> new MergeRequestResponse(
                 mergeRequest.getId().getProjectId(),
                 mergeRequest.getId().getMergeRequestId(),
                 mergeRequest.getTitle(),

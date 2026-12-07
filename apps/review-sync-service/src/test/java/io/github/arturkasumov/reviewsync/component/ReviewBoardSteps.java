@@ -11,10 +11,12 @@ import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -154,7 +156,7 @@ public class ReviewBoardSteps {
 
     @Then("the webhook returns error code {string} with reason {string} and no field errors")
     public void expectWebhookError(String code, String reason) {
-        var body = json.readTree(deliveryResponse.body());
+        JsonNode body = json.readTree(deliveryResponse.body());
         assertThat(body.path("code").asString()).isEqualTo(code);
         assertThat(body.path("message").asString()).isNotBlank();
         assertThat(body.has("details")).isFalse();
@@ -185,7 +187,7 @@ public class ReviewBoardSteps {
     public void expectSingleRequest(String state, long mergeRequestId, String title, String url)
             throws IOException, InterruptedException {
         requestPage(0, state);
-        var page = readPage();
+        MergeRequestPageResponse page = readPage();
         assertThat(page.mergeRequests()).containsExactly(
                 new MergeRequestResponse(123, mergeRequestId, title, url, GitLabMergeRequestStatus.valueOf(state)));
         assertThat(page.hasNextPage()).isFalse();
@@ -195,7 +197,7 @@ public class ReviewBoardSteps {
     public void expectRequestsFromBothProjects(long mergeRequestId, long firstProjectId, long secondProjectId)
             throws IOException, InterruptedException {
         requestPage(0, "OPEN");
-        var page = readPage();
+        MergeRequestPageResponse page = readPage();
         assertThat(page.mergeRequests()).extracting(MergeRequestResponse::projectId)
                 .containsExactly(firstProjectId, secondProjectId);
         assertThat(page.mergeRequests()).extracting(MergeRequestResponse::mergeRequestId).containsExactly(mergeRequestId, mergeRequestId);
@@ -214,15 +216,15 @@ public class ReviewBoardSteps {
     @Then("the {string} list is empty")
     public void expectEmptyList(String state) throws IOException, InterruptedException {
         requestPage(0, state);
-        var page = readPage();
+        MergeRequestPageResponse page = readPage();
         assertThat(page.mergeRequests()).isEmpty();
         assertThat(page.hasNextPage()).isFalse();
     }
 
     @Then("^the page contains (\\d+) requests from (\\d+) through (\\d+) with (more|no more) results$")
     public void expectPage(int size, long first, long last, String moreResults) {
-        var page = readPage();
-        var expectedMergeRequestIds = LongStream.rangeClosed(last, first).map(mergeRequestId -> first + last - mergeRequestId).boxed().toList();
+        MergeRequestPageResponse page = readPage();
+        List<Long> expectedMergeRequestIds = LongStream.rangeClosed(last, first).map(mergeRequestId -> first + last - mergeRequestId).boxed().toList();
         assertThat(page.mergeRequests())
                 .hasSize(size)
                 .extracting(MergeRequestResponse::mergeRequestId)

@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -31,13 +32,13 @@ class ReviewEventsControllerTest {
     @Test
     void shouldSubscribeToReviewEvents() throws Exception {
         // Given
-        var emitter = new SseEmitter();
+        SseEmitter emitter = new SseEmitter();
 
         when(mergeRequestSseService.subscribe())
                 .thenReturn(emitter);
 
         // When
-        var result = mockMvc.perform(get(URL)
+        ResultActions result = mockMvc.perform(get(URL)
                 .accept(MediaType.TEXT_EVENT_STREAM));
 
         // Then
@@ -61,13 +62,13 @@ class ReviewEventsControllerTest {
     void shouldReturnInternalServerErrorWhenSubscriptionFails()
             throws Exception {
         // Given
-        var exception = new IOException("Failed to subscribe");
+        IOException exception = new IOException("Failed to subscribe");
 
         when(mergeRequestSseService.subscribe())
                 .thenThrow(exception);
 
         // When
-        var result = mockMvc.perform(get(URL)
+        ResultActions result = mockMvc.perform(get(URL)
                 .accept(MediaType.TEXT_EVENT_STREAM));
 
         // Then

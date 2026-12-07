@@ -5,6 +5,7 @@ import tools.jackson.databind.json.JsonMapper;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -32,7 +33,7 @@ final class BoardClient implements AutoCloseable {
 
     HttpResponse<String> sendMergeRequest(String action, long mergeRequestId, String title, String url)
             throws IOException, InterruptedException {
-        var payload = Map.of(
+        Map<String, Object> payload = Map.of(
                 "object_kind", "merge_request",
                 "project", Map.of("id", 123),
                 "object_attributes", Map.of("iid", mergeRequestId, "action", action,
@@ -47,7 +48,7 @@ final class BoardClient implements AutoCloseable {
     HttpResponse<String> sendSigned(String body, String signingToken) throws IOException, InterruptedException {
         String deliveryId = UUID.randomUUID().toString();
         String timestamp = Long.toString(Instant.now().getEpochSecond());
-        var request = webhook(body)
+        HttpRequest request = webhook(body)
                 .header("webhook-id", deliveryId)
                 .header("webhook-timestamp", timestamp)
                 .header("webhook-signature", sign(deliveryId, timestamp, body, signingToken))
@@ -56,19 +57,19 @@ final class BoardClient implements AutoCloseable {
     }
 
     HttpResponse<String> sendWithSecretTokenOnly(String body) throws IOException, InterruptedException {
-        var request = webhook(body).header("X-Gitlab-Token", "test-only-secret-token").build();
+        HttpRequest request = webhook(body).header("X-Gitlab-Token", "test-only-secret-token").build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     HttpResponse<String> getMergeRequests(String state, int page, int size) throws IOException, InterruptedException {
-        var request = request("/api/v1/merge-requests?status=" + state
+        HttpRequest request = request("/api/v1/merge-requests?status=" + state
                 + "&page=" + page + "&size=" + size).GET().build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     SseSubscription connect() throws IOException, InterruptedException {
-        var request = request("/api/v1/events").header("Accept", "text/event-stream").GET().build();
-        var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        HttpRequest request = request("/api/v1/events").header("Accept", "text/event-stream").GET().build();
+        HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         if (response.statusCode() != 200) {
             response.body().close();
             throw new IOException("SSE returned HTTP " + response.statusCode());

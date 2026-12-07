@@ -12,6 +12,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.List;
 
@@ -34,15 +36,15 @@ class MergeRequestControllerTest {
     @Test
     void shouldReturnMergeRequestsWithDefaultPagination() throws Exception {
         // Given
-        var status = GitLabMergeRequestStatus.OPEN;
-        var pageable = PageRequest.of(0, 20);
-        var response = new MergeRequestPageResponse(List.of(), false);
+        GitLabMergeRequestStatus status = GitLabMergeRequestStatus.OPEN;
+        PageRequest pageable = PageRequest.of(0, 20);
+        MergeRequestPageResponse response = new MergeRequestPageResponse(List.of(), false);
 
         when(mergeRequestService.getMergeRequests(status, pageable))
                 .thenReturn(response);
 
         // When
-        var result = mockMvc.perform(get(URL)
+        ResultActions result = mockMvc.perform(get(URL)
                 .param("status", status.name()));
 
         // Then
@@ -56,15 +58,15 @@ class MergeRequestControllerTest {
     @Test
     void shouldReturnMergeRequestsWithCustomPagination() throws Exception {
         // Given
-        var status = GitLabMergeRequestStatus.OPEN;
-        var pageable = PageRequest.of(2, 50);
-        var response = new MergeRequestPageResponse(List.of(), true);
+        GitLabMergeRequestStatus status = GitLabMergeRequestStatus.OPEN;
+        PageRequest pageable = PageRequest.of(2, 50);
+        MergeRequestPageResponse response = new MergeRequestPageResponse(List.of(), true);
 
         when(mergeRequestService.getMergeRequests(status, pageable))
                 .thenReturn(response);
 
         // When
-        var result = mockMvc.perform(get(URL)
+        ResultActions result = mockMvc.perform(get(URL)
                 .param("status", status.name())
                 .param("page", "2")
                 .param("size", "50"));
@@ -89,10 +91,10 @@ class MergeRequestControllerTest {
     void shouldRejectInvalidPagination(String page,
                                        String size) throws Exception {
         // Given
-        var status = GitLabMergeRequestStatus.OPEN;
+        GitLabMergeRequestStatus status = GitLabMergeRequestStatus.OPEN;
 
         // When
-        var result = mockMvc.perform(get(URL)
+        ResultActions result = mockMvc.perform(get(URL)
                 .param("status", status.name())
                 .param("page", page)
                 .param("size", size));
@@ -106,7 +108,7 @@ class MergeRequestControllerTest {
     @Test
     void shouldRejectRequestWithoutStatus() throws Exception {
         // When
-        var result = mockMvc.perform(get(URL));
+        ResultActions result = mockMvc.perform(get(URL));
 
         // Then
         result.andExpect(status().isBadRequest());
@@ -117,11 +119,11 @@ class MergeRequestControllerTest {
     @Test
     void shouldRejectUnsupportedStatus() throws Exception {
         // Given
-        var request = get(URL)
+        MockHttpServletRequestBuilder request = get(URL)
                 .param("status", "MISSING_STATUS");
 
         // When
-        var result = mockMvc.perform(request);
+        ResultActions result = mockMvc.perform(request);
 
         // Then
         result.andExpect(status().isBadRequest());
@@ -132,14 +134,14 @@ class MergeRequestControllerTest {
     @Test
     void shouldReturnInternalServerErrorWhenServiceFails() throws Exception {
         // Given
-        var status = GitLabMergeRequestStatus.OPEN;
-        var pageable = PageRequest.of(0, 20);
+        GitLabMergeRequestStatus status = GitLabMergeRequestStatus.OPEN;
+        PageRequest pageable = PageRequest.of(0, 20);
 
         when(mergeRequestService.getMergeRequests(status, pageable))
                 .thenThrow(new RuntimeException("Unexpected error"));
 
         // When
-        var result = mockMvc.perform(get(URL)
+        ResultActions result = mockMvc.perform(get(URL)
                 .param("status", status.name()));
 
         // Then

@@ -27,12 +27,12 @@ public class GitLabWebhookController {
     @PostMapping(path = "/webhooks/gitlab")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void receive(@RequestHeader HttpHeaders headers, @RequestBody byte[] body) {
-        var deliveryHeaders = new GitLabDeliveryHeaders(
+        GitLabDeliveryHeaders deliveryHeaders = new GitLabDeliveryHeaders(
                 headers.getFirst(WEBHOOK_ID_HEADER),
                 headers.getFirst(WEBHOOK_TIMESTAMP_HEADER),
                 headers.getFirst(WEBHOOK_SIGNATURE_HEADER));
 
-        var webhookPayload = payloadReader.readPayload(body, GitLabWebhookPayload.class);
+        GitLabWebhookPayload webhookPayload = payloadReader.readPayload(body, GitLabWebhookPayload.class);
         signatureVerifier.verify(webhookPayload.project(), deliveryHeaders, body);
         webhookService.applyWebhook(webhookPayload);
     }

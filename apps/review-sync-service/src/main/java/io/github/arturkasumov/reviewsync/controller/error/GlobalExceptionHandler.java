@@ -17,7 +17,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ReviewSyncException.class)
     public ResponseEntity<ReviewSyncApiError> handleReviewSyncException(ReviewSyncException exception) {
-        var code = exception.errorCode();
+        ErrorCode code = exception.errorCode();
 
         return ResponseEntity.status(code.status())
                 .body(new ReviewSyncApiError(code));
@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ReviewSyncApiError> handleInvalidRequestParameterException() {
-        var code = ErrorCode.INVALID_REQUEST;
+        ErrorCode code = ErrorCode.INVALID_REQUEST;
 
         return ResponseEntity.status(code.status())
                 .body(new ReviewSyncApiError(code));
@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ReviewSyncApiError> handleUnexpectedException(Exception exception) {
         log.error("Failed to handle HTTP request", exception);
 
-        var code = ErrorCode.INTERNAL_ERROR;
+        ErrorCode code = ErrorCode.INTERNAL_ERROR;
 
         return ResponseEntity.status(code.status())
                 .contentType(MediaType.APPLICATION_JSON)
