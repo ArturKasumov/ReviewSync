@@ -1,0 +1,43 @@
+.board { padding-block: clamp(32px, 6vw, 70px); }
+
+.board h1 {
+  margin: 0 0 24px;
+  font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -.046em;
+}
+
+.board-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: 0 2px 4px #18253908;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs button {
+  position: relative;
+  border: 0;
+  padding: 16px 14px;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs button:hover, .tabs button[aria-selected="true"] { color: var(--accent); }
+
+.tabs button[aria-selected="true"]::after {
+  position: absolute;
+  inset: auto 9px -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  content: "";
+}

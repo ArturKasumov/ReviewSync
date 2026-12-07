@@ -1,0 +1,41 @@
+.list-message {
+  min-height: 160px;
+  margin: 0;
+  padding: 24px 16px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.list-message p { margin: 0; }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  font-size: .88rem;
+  color: var(--muted);
+}
+
+.secondary-button {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--accent);
+  background: #fff;
+  cursor: pointer;
+}
+
+.secondary-button:hover:not(:disabled) { background: #edf1fc; }
+
+.secondary-button:disabled {
+  color: var(--muted);
+  opacity: .65;
+  cursor: default;
+}
