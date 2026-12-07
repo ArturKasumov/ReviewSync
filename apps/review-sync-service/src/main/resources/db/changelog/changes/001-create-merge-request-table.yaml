@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-merge-request-table
+      author: arturk
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - createTable:
+            tableName: merge_request
+            columns:
+              - column:
+                  name: project_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: merge_request_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: >-
+              ALTER TABLE merge_request
+              ADD CONSTRAINT chk_merge_request_status
+              CHECK (status IN ('OPEN', 'CLOSE'))
+        - addPrimaryKey:
+            tableName: merge_request
+            columnNames: project_id, merge_request_id
+            constraintName: pk_merge_request
+
+      rollback:
+        - dropTable:
+            tableName: merge_request

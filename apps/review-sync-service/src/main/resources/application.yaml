@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5432/reviewsync}
+    username: ${POSTGRES_USER:admin}
+    password: ${POSTGRES_PASSWORD:pwd}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+review-sync:
+  sse:
+    connection-timeout: 30m
+    reconnect-delay: 2s
+  gitlab:
+    # Compose supplies project IDs and signing tokens through SPRING_APPLICATION_JSON.
+    signing-tokens: '${GITLAB_SIGNING_TOKENS:{"123":"whsec_lW9+ZypvPcJ3EP5UCTuXv3HNgsvIyk5c6U9+dFUCBKQ="}}'
+
