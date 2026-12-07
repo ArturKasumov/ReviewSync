@@ -26,13 +26,14 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
 
   return (
     <main className="board page-width" aria-labelledby="board-heading">
-      <h1 id="board-heading">Запросы на слияние</h1>
+      <h1 id="board-heading">Доска ревью</h1>
       <div className="board-card">
         <div className="tabs" role="tablist" aria-label="Статус запроса">
           {tabs.map((tab) => (
             <button
               key={tab.state}
               id={`tab-${tab.state}`}
+              data-state={tab.state}
               type="button"
               role="tab"
               aria-controls={`panel-${tab.state}`}
@@ -41,6 +42,7 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
               onClick={() => setState(tab.state)}
               onKeyDown={(event) => moveTabFocus(event, tab.state)}
             >
+              <span className="tab-status-icon" aria-hidden="true" />
               {tab.label}
             </button>
           ))}
