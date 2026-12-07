@@ -1,0 +1,39 @@
+name: reviewsync
+
+services:
+  review-sync-service:
+    build: ./apps/review-sync-service
+    environment:
+      DATABASE_URL: jdbc:postgresql://database:5432/reviewsync
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      GITLAB_SIGNING_TOKENS: ${GITLAB_SIGNING_TOKENS}
+    ports:
+      - "8080:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  web-client:
+    build: ./apps/web
+    ports:
+      - "3000:80"
+
+  database:
+    image: postgres:17-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: reviewsync
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "admin", "-d", "reviewsync"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:
