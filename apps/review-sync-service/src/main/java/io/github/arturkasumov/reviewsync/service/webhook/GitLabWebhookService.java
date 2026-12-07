@@ -13,12 +13,12 @@ public class GitLabWebhookService {
     private final GitLabWebhookHandlerRegistry webhookHandlerRegistry;
 
     public void applyWebhook(GitLabWebhookPayload payload) {
-        var objectKind = payload.objectKind();
+        String objectKind = payload.objectKind();
         if (objectKind == null || objectKind.isBlank()) {
             throw new InvalidGitLabWebhookException();
         }
 
-        var webhookHandler = webhookHandlerRegistry.getHandler(objectKind)
+        GitLabWebhookHandler webhookHandler = webhookHandlerRegistry.getHandler(objectKind)
                 .orElseThrow(MissingWebhookHandlerException::new);
 
         webhookHandler.handle(payload);

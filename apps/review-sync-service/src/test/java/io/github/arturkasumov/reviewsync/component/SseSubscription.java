@@ -20,7 +20,7 @@ final class SseSubscription implements AutoCloseable {
     }
 
     private void readEvents() {
-        try (var reader = new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8))) {
             for (String line; (line = reader.readLine()) != null;) {
                 if (line.startsWith("event:")) {
                     events.add(line.substring("event:".length()).strip());

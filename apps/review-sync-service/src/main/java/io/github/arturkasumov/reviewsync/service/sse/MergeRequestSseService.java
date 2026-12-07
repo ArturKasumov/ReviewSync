@@ -53,7 +53,7 @@ public class MergeRequestSseService {
     }
 
     private SseEmitter createConnection() {
-        var connection = new SseEmitter(properties.connectionTimeout().toMillis());
+        SseEmitter connection = new SseEmitter(properties.connectionTimeout().toMillis());
         connection.onCompletion(() -> connections.remove(connection));
         connection.onError(error -> connections.remove(connection));
         connection.onTimeout(() -> closeConnection(connection));

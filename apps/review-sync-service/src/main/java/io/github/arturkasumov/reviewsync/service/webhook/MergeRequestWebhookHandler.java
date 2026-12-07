@@ -23,7 +23,7 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
 
     @Override
     public void handle(GitLabWebhookPayload payload) {
-        var attributes = payload.objectAttributes();
+        GitLabMergeRequestAttributes attributes = payload.objectAttributes();
 
         if (attributes == null || attributes.action() == null) {
             throw new InvalidGitLabWebhookException();
