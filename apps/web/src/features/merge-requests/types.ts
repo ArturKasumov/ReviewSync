@@ -5,6 +5,8 @@ export interface MergeRequestItem {
   mergeRequestId: number
   title: string
   url: string
+  authorName?: string | null
+  authorAvatarUrl?: string | null
   status: MergeRequestState
 }
 

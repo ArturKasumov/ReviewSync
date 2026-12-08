@@ -43,12 +43,25 @@
   overflow-wrap: anywhere;
 }
 
-.merge-request-project {
+.merge-request-project,
+.merge-request-author {
   display: block;
   margin-top: 3px;
   color: var(--muted);
   font-size: .82rem;
   font-weight: 400;
+}
+
+.merge-request-author {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.merge-request-avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .merge-requests a {

@@ -22,6 +22,22 @@ export function MergeRequestTable({ items }: MergeRequestTableProps) {
             <td className="merge-request-title">
               {item.title}
               <small className="merge-request-project">Проект {item.projectId}</small>
+              <small className="merge-request-author">
+                {item.authorAvatarUrl && (
+                  <img
+                    key={item.authorAvatarUrl}
+                    className="merge-request-avatar"
+                    src={item.authorAvatarUrl}
+                    alt=""
+                    width={20}
+                    height={20}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(event) => { event.currentTarget.hidden = true }}
+                  />
+                )}
+                <span>Автор: {item.authorName ?? 'не указан'}</span>
+              </small>
             </td>
             <td>
               <a href={item.url} target="_blank" rel="noopener noreferrer"
