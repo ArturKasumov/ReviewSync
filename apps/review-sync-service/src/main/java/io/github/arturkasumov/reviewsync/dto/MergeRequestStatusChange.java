@@ -7,5 +7,7 @@ public record MergeRequestStatusChange(
         long mergeRequestId,
         String title,
         String url,
+        String authorName,
+        String authorAvatarUrl,
         GitLabMergeRequestStatus status) {
 }

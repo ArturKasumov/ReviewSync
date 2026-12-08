@@ -14,7 +14,9 @@
   font-weight: 600;
 }
 
-.merge-requests th:first-child { width: clamp(64px, 13vw, 102px); }
+.merge-requests th:first-child { width: clamp(88px, 14vw, 112px); }
+
+.merge-requests th:nth-child(2) { width: clamp(116px, 24.5vw, 216px); }
 
 .merge-requests th:last-child { width: clamp(73px, 16vw, 122px); }
 
@@ -27,13 +29,14 @@
 .merge-requests tbody tr:last-child td:last-child { border-bottom-right-radius: 12px; }
 
 .merge-request-number {
+  display: inline-block;
   color: var(--accent);
   background: #edf1fc;
   padding: 3px 6px;
   border-radius: 4px;
   font-family: ui-monospace, Consolas, monospace;
   font-size: .83rem;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .merge-request-title {
@@ -51,6 +54,23 @@
   font-weight: 400;
 }
 
+.merge-request-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.merge-request-avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .merge-requests a {
   color: var(--accent);
   font-size: .85rem;
@@ -60,3 +80,11 @@
 }
 
 .merge-requests a:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .merge-requests th, .merge-requests td { padding-inline: 8px; }
+  .merge-requests th:first-child { width: 82px; }
+  .merge-requests th:nth-child(2) { width: 104px; }
+  .merge-requests th:last-child { width: 64px; }
+  .merge-request-author { gap: 6px; }
+}

@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-merge-request-author
+      author: arturk
+      changes:
+        - addColumn:
+            tableName: merge_request
+            columns:
+              - column:
+                  name: author_name
+                  type: text
+              - column:
+                  name: author_avatar_url
+                  type: text

@@ -2,7 +2,7 @@ package io.github.arturkasumov.reviewsync.service.webhook;
 
 import io.github.arturkasumov.reviewsync.config.GitLabWebhookProperties;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabDeliveryHeaders;
-import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload.Project;
+import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabProject;
 import io.github.arturkasumov.reviewsync.exception.GitLabProjectNotConfiguredException;
 import io.github.arturkasumov.reviewsync.exception.GitLabSignatureCalculationException;
 import io.github.arturkasumov.reviewsync.exception.InvalidGitLabSignatureException;
@@ -43,8 +43,8 @@ public class GitLabSignatureVerifier {
                                 entry.getValue())));
     }
 
-    public void verify(Project project, GitLabDeliveryHeaders headers, byte[] body) {
-        if (project == null || project.projectId() == null || project.projectId() <= 0) {
+    public void verify(GitLabProject project, GitLabDeliveryHeaders headers, byte[] body) {
+        if (project == null || project.projectId() <= 0) {
             throw new InvalidGitLabWebhookException();
         }
         SecretKeySpec signingKey = signingKeysByProjectId.get(project.projectId());

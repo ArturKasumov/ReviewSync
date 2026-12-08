@@ -25,8 +25,8 @@ public enum GitLabMergeRequestStatus {
 
     @JsonCreator
     public static GitLabMergeRequestStatus fromValue(String value) {
-        if (StringUtils.isEmpty(value)) {
-            throw new IllegalArgumentException("Expected a non-empty GitLab merge request action");
+        if (StringUtils.isBlank(value)) {
+            throw new IllegalArgumentException("Expected a non-blank GitLab merge request action");
         }
         for (GitLabMergeRequestStatus action : values()) {
             if (action.value.equalsIgnoreCase(value)) {
