@@ -24,25 +24,25 @@ public interface MergeRequestRepository extends JpaRepository<MergeRequest, Merg
 
     @Modifying
     @Query(value = """
-            INSERT INTO merge_request (project_id, merge_request_id, title, url, status)
-            VALUES (:projectId, :mergeRequestId, :title, :url, 'OPEN')
+            INSERT INTO merge_request (project_id, merge_request_id, title, url, author_name, author_avatar_url, status)
+            VALUES (:projectId, :mergeRequestId, :title, :url, :authorName, :authorAvatarUrl, 'OPEN')
             ON CONFLICT (project_id, merge_request_id) DO NOTHING
             """, nativeQuery = true)
     int insertOpened(long projectId,
                      long mergeRequestId,
                      String title,
-                     String url);
+                     String url,
+                     String authorName,
+                     String authorAvatarUrl);
 
     @Modifying
     @Query(value = """
-            INSERT INTO merge_request (project_id, merge_request_id, title, url, status)
-            VALUES (:projectId, :mergeRequestId, :title, :url, 'CLOSE')
-            ON CONFLICT (project_id, merge_request_id) DO UPDATE
-            SET title = EXCLUDED.title, url = EXCLUDED.url, status = 'CLOSE'
-            WHERE merge_request.status = 'OPEN'
+            UPDATE merge_request
+            SET title = :title, url = :url, status = 'CLOSE'
+            WHERE project_id = :projectId AND merge_request_id = :mergeRequestId AND status = 'OPEN'
             """, nativeQuery = true)
-    int upsertClosed(long projectId,
-                     long mergeRequestId,
-                     String title,
-                     String url);
+    int closeOpened(long projectId,
+                    long mergeRequestId,
+                    String title,
+                    String url);
 }

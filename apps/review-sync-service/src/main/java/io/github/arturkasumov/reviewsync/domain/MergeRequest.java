@@ -25,6 +25,12 @@ public class MergeRequest {
     @Column(nullable = false, columnDefinition = "text")
     private String url;
 
+    @Column(name = "author_name", columnDefinition = "text")
+    private String authorName;
+
+    @Column(name = "author_avatar_url", columnDefinition = "text")
+    private String authorAvatarUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private GitLabMergeRequestStatus status;

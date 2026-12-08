@@ -37,8 +37,9 @@ public class MergeRequestService {
     public void applyStatusChange(MergeRequestStatusChange change) {
         int changedRows = switch (change.status()) {
             case OPEN -> repository.insertOpened(
-                    change.projectId(), change.mergeRequestId(), change.title(), change.url());
-            case CLOSE -> repository.upsertClosed(
+                    change.projectId(), change.mergeRequestId(), change.title(), change.url(),
+                    change.authorName(), change.authorAvatarUrl());
+            case CLOSE -> repository.closeOpened(
                     change.projectId(), change.mergeRequestId(), change.title(), change.url());
             default -> throw new IllegalArgumentException("Unsupported merge request action " + change.status());
         };
@@ -60,6 +61,8 @@ public class MergeRequestService {
                 mergeRequest.getId().getMergeRequestId(),
                 mergeRequest.getTitle(),
                 mergeRequest.getUrl(),
+                mergeRequest.getAuthorName(),
+                mergeRequest.getAuthorAvatarUrl(),
                 mergeRequest.getStatus()));
         return new MergeRequestPageResponse(response.getContent(), response.hasNext());
     }
