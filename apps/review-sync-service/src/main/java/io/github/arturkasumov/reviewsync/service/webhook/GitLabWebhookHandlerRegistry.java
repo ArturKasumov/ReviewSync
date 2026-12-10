@@ -1,5 +1,6 @@
 package io.github.arturkasumov.reviewsync.service.webhook;
 
+import io.github.arturkasumov.reviewsync.service.webhook.handler.GitLabWebhookHandler;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

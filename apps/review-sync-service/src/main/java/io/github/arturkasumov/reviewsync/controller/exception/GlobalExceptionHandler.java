@@ -1,4 +1,4 @@
-package io.github.arturkasumov.reviewsync.controller.error;
+package io.github.arturkasumov.reviewsync.controller.exception;
 
 import io.github.arturkasumov.reviewsync.enums.ErrorCode;
 import io.github.arturkasumov.reviewsync.exception.ReviewSyncException;
@@ -6,6 +6,7 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -24,8 +25,12 @@ public class GlobalExceptionHandler {
                 .body(new ReviewSyncApiError(code));
     }
 
-    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class,
-            ConstraintViolationException.class})
+    @ExceptionHandler({
+            MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class,
+            ConstraintViolationException.class,
+            HttpMessageNotReadableException.class
+    })
     public ResponseEntity<ReviewSyncApiError> handleInvalidRequest() {
         ErrorCode code = ErrorCode.INVALID_REQUEST;
 

@@ -2,6 +2,7 @@ package io.github.arturkasumov.reviewsync.service.webhook;
 
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
 import io.github.arturkasumov.reviewsync.exception.MissingWebhookHandlerException;
+import io.github.arturkasumov.reviewsync.service.webhook.handler.GitLabWebhookHandler;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

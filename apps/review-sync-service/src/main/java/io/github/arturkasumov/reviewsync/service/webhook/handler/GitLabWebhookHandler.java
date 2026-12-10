@@ -1,4 +1,4 @@
-package io.github.arturkasumov.reviewsync.service.webhook;
+package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
 

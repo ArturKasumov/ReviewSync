@@ -1,0 +1,206 @@
+package io.github.arturkasumov.reviewsync.service.webhook;
+
+import io.github.arturkasumov.reviewsync.exception.InvalidGitLabWebhookException;
+import io.github.arturkasumov.reviewsync.exception.MalformedGitLabWebhookException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.cfg.CoercionAction;
+import tools.jackson.databind.cfg.CoercionInputShape;
+import tools.jackson.databind.exc.InvalidDefinitionException;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.LogicalType;
+
+import java.nio.charset.StandardCharsets;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class GitLabWebhookPayloadReaderTest {
+
+    private GitLabWebhookPayloadReader sut;
+
+    @BeforeEach
+    void setUp() {
+        var mapper = JsonMapper.builder()
+                .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .disable(
+                        DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
+                        DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+                .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+                .withCoercionConfig(LogicalType.Textual, coercion -> coercion
+                        .setCoercion(CoercionInputShape.Integer, CoercionAction.Fail)
+                        .setCoercion(CoercionInputShape.Float, CoercionAction.Fail)
+                        .setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail))
+                .build();
+
+        sut = new GitLabWebhookPayloadReader(mapper);
+    }
+
+    @Nested
+    class ValidPayload {
+
+        @Test
+        void shouldDeserializeValidPayload() {
+            // Given
+            byte[] body = toBytes("""
+                    {
+                        "id": 123,
+                        "title": "Add new feature"
+                    }
+                    """);
+
+            // When
+            var payload = sut.readPayload(body, TestPayload.class);
+
+            // Then
+            assertThat(payload).isEqualTo(
+                    new TestPayload(123L, "Add new feature")
+            );
+        }
+
+        @Test
+        void shouldIgnoreUnknownFields() {
+            // Given
+            byte[] body = toBytes("""
+                    {
+                        "id": 123,
+                        "title": "Add new feature",
+                        "unknownField": "unknown value"
+                    }
+                    """);
+
+            // When
+            var payload = sut.readPayload(body, TestPayload.class);
+
+            // Then
+            assertThat(payload).isEqualTo(
+                    new TestPayload(123L, "Add new feature")
+            );
+        }
+    }
+
+    @Nested
+    class InvalidPayload {
+
+        @ParameterizedTest
+        @EmptySource
+        @ValueSource(strings = {"null", "   "})
+        void shouldRejectPayloadWithoutJsonValue(String payload) {
+            // Given
+            byte[] body = toBytes(payload);
+
+            // When / Then
+            assertThatThrownBy(
+                    () -> sut.readPayload(body, TestPayload.class)
+            ).isInstanceOf(InvalidGitLabWebhookException.class);
+        }
+    }
+
+    @Nested
+    class MalformedPayload {
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+                """
+                {
+                    "id": 123,
+                    "title":
+                """,
+                """
+                {
+                    "id": 123,
+                    "id": 456,
+                    "title": "Add new feature"
+                }
+                """,
+                """
+                {
+                    "id": 123,
+                    "title": "Add new feature"
+                }
+                {
+                    "id": 456
+                }
+                """
+        })
+        void shouldRejectMalformedJson(String payload) {
+            // Given
+            byte[] body = toBytes(payload);
+
+            // When / Then
+            assertThatThrownBy(
+                    () -> sut.readPayload(body, TestPayload.class)
+            ).isInstanceOf(MalformedGitLabWebhookException.class);
+        }
+    }
+
+    @Nested
+    class DeserializationFailure {
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+                """
+                {
+                    "id": "invalid-id",
+                    "title": "Add new feature"
+                }
+                """,
+                """
+                [
+                    {
+                        "id": 123,
+                        "title": "Add new feature"
+                    }
+                ]
+                """,
+                """
+                {
+                    "id": 9223372036854775808,
+                    "title": "Add new feature"
+                }
+                """
+        })
+        void shouldRejectPayloadThatCannotBeDeserialized(String payload) {
+            // Given
+            byte[] body = toBytes(payload);
+
+            // When / Then
+            assertThatThrownBy(
+                    () -> sut.readPayload(body, TestPayload.class)
+            ).isInstanceOf(MalformedGitLabWebhookException.class);
+        }
+
+        @Test
+        void shouldPropagateInvalidDefinitionException() {
+            // Given
+            byte[] body = toBytes("""
+                    {
+                        "id": 123
+                    }
+                    """);
+
+            // When / Then
+            assertThatThrownBy(
+                    () -> sut.readPayload(body, UnsupportedPayload.class)
+            ).isInstanceOf(InvalidDefinitionException.class);
+        }
+    }
+
+    private static byte[] toBytes(String body) {
+        return body.getBytes(StandardCharsets.UTF_8);
+    }
+
+    record TestPayload(long id, String title) {
+    }
+
+    interface UnsupportedPayload {
+    }
+}
