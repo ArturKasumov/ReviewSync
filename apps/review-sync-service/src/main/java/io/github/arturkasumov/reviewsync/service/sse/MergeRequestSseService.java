@@ -28,7 +28,10 @@ public class MergeRequestSseService {
 
     public SseEmitter subscribe() throws IOException {
         SseEmitter connection = createConnection();
-        sendReadyEvent(connection);
+
+        connection.send(SseEmitter.event().name(READY_EVENT)
+                .reconnectTime(properties.reconnectDelay().toMillis()).data(READY_EVENT));
+
         connections.add(connection);
         if (stopping) {
             closeConnection(connection);
@@ -58,11 +61,6 @@ public class MergeRequestSseService {
         connection.onError(error -> connections.remove(connection));
         connection.onTimeout(() -> closeConnection(connection));
         return connection;
-    }
-
-    private void sendReadyEvent(SseEmitter connection) throws IOException {
-        connection.send(SseEmitter.event().name(READY_EVENT)
-                .reconnectTime(properties.reconnectDelay().toMillis()).data(READY_EVENT));
     }
 
     private void send(SseEmitter connection, SseEmitter.SseEventBuilder event) {

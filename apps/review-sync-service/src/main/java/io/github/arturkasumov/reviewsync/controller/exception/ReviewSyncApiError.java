@@ -1,4 +1,4 @@
-package io.github.arturkasumov.reviewsync.controller.error;
+package io.github.arturkasumov.reviewsync.controller.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.github.arturkasumov.reviewsync.enums.ErrorCode;
