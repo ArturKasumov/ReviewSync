@@ -37,10 +37,19 @@ public class MergeRequestService {
     public void applyStatusChange(MergeRequestStatusChange change) {
         int changedRows = switch (change.status()) {
             case OPEN -> repository.insertOpened(
-                    change.projectId(), change.mergeRequestId(), change.title(), change.url(),
-                    change.authorName(), change.authorAvatarUrl());
+                    change.projectId(),
+                    change.mergeRequestId(),
+                    change.title(),
+                    change.url(),
+                    change.authorName(),
+                    change.authorAvatarUrl()
+            );
             case CLOSE -> repository.closeOpened(
-                    change.projectId(), change.mergeRequestId(), change.title(), change.url());
+                    change.projectId(),
+                    change.mergeRequestId(),
+                    change.title(),
+                    change.url()
+            );
             default -> throw new IllegalArgumentException("Unsupported merge request action " + change.status());
         };
 
@@ -54,16 +63,20 @@ public class MergeRequestService {
         Slice<MergeRequest> mergeRequests = repository.findByProjectsAndStatus(
                 projectIds,
                 status,
-                pageRequest);
+                pageRequest
+        );
 
-        Slice<MergeRequestResponse> response = mergeRequests.map(mergeRequest -> new MergeRequestResponse(
-                mergeRequest.getId().getProjectId(),
-                mergeRequest.getId().getMergeRequestId(),
-                mergeRequest.getTitle(),
-                mergeRequest.getUrl(),
-                mergeRequest.getAuthorName(),
-                mergeRequest.getAuthorAvatarUrl(),
-                mergeRequest.getStatus()));
+        Slice<MergeRequestResponse> response = mergeRequests.map(
+                mergeRequest -> new MergeRequestResponse(
+                        mergeRequest.getId().getProjectId(),
+                        mergeRequest.getId().getMergeRequestId(),
+                        mergeRequest.getTitle(),
+                        mergeRequest.getUrl(),
+                        mergeRequest.getAuthorName(),
+                        mergeRequest.getAuthorAvatarUrl(),
+                        mergeRequest.getStatus()
+                )
+        );
         return new MergeRequestPageResponse(response.getContent(), response.hasNext());
     }
 }

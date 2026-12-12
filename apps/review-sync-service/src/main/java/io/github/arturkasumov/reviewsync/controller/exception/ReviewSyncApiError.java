@@ -9,7 +9,8 @@ public record ReviewSyncApiError(
         String code,
         String reason,
         String message,
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FieldDetail> details) {
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FieldDetail> details
+) {
 
     ReviewSyncApiError(ErrorCode errorCode) {
         this(errorCode, null);
@@ -19,6 +20,9 @@ public record ReviewSyncApiError(
         this(errorCode.code(), errorCode.reason(), errorCode.defaultMessage(), details);
     }
 
-    record FieldDetail(String field, String message) {
+    record FieldDetail(
+            String field,
+            String message
+    ) {
     }
 }

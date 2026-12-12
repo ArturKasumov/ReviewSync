@@ -26,11 +26,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class MergeRequestSseServiceTest {
 
-    private static final Duration CONNECTION_TIMEOUT =
-            Duration.ofMinutes(30);
+    private static final Duration CONNECTION_TIMEOUT = Duration.ofMinutes(30);
 
-    private static final Duration RECONNECT_DELAY =
-            Duration.ofSeconds(2);
+    private static final Duration RECONNECT_DELAY = Duration.ofSeconds(2);
 
     @Mock
     private SseProperties properties;
@@ -68,8 +66,8 @@ class MergeRequestSseServiceTest {
             assertThat(emitterConstruction.constructed())
                     .containsExactly(connection);
 
-            ArgumentCaptor<SseEmitter.SseEventBuilder> eventCaptor =
-                    ArgumentCaptor.forClass(SseEmitter.SseEventBuilder.class);
+            ArgumentCaptor<SseEmitter.SseEventBuilder> eventCaptor = ArgumentCaptor
+                    .forClass(SseEmitter.SseEventBuilder.class);
 
             verify(connection).send(eventCaptor.capture());
 
@@ -105,8 +103,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldPropagateExceptionWhenReadyEventFails() {
             // Given
-            Exception exception =
-                    new IOException("Failed to send ready event");
+            Exception exception = new IOException("Failed to send ready event");
 
             emitterConstruction.close();
 
@@ -152,8 +149,8 @@ class MergeRequestSseServiceTest {
 
             clearInvocations(connection);
 
-            ArgumentCaptor<SseEmitter.SseEventBuilder> eventCaptor =
-                    ArgumentCaptor.forClass(SseEmitter.SseEventBuilder.class);
+            ArgumentCaptor<SseEmitter.SseEventBuilder> eventCaptor = ArgumentCaptor
+                    .forClass(SseEmitter.SseEventBuilder.class);
 
             // When
             sut.broadcastChange();
@@ -222,8 +219,8 @@ class MergeRequestSseServiceTest {
 
             clearInvocations(firstConnection, secondConnection);
 
-            ArgumentCaptor<SseEmitter.SseEventBuilder> eventCaptor =
-                    ArgumentCaptor.forClass(SseEmitter.SseEventBuilder.class);
+            ArgumentCaptor<SseEmitter.SseEventBuilder> eventCaptor = ArgumentCaptor
+                    .forClass(SseEmitter.SseEventBuilder.class);
 
             // When
             sut.sendHeartbeat();
@@ -319,8 +316,7 @@ class MergeRequestSseServiceTest {
             // Given
             SseEmitter connection = sut.subscribe();
 
-            ArgumentCaptor<Runnable> callbackCaptor =
-                    ArgumentCaptor.forClass(Runnable.class);
+            ArgumentCaptor<Runnable> callbackCaptor = ArgumentCaptor.forClass(Runnable.class);
 
             verify(connection).onCompletion(callbackCaptor.capture());
 
@@ -340,8 +336,7 @@ class MergeRequestSseServiceTest {
             // Given
             SseEmitter connection = sut.subscribe();
 
-            ArgumentCaptor<Consumer<Throwable>> callbackCaptor =
-                    ArgumentCaptor.captor();
+            ArgumentCaptor<Consumer<Throwable>> callbackCaptor = ArgumentCaptor.captor();
 
             verify(connection).onError(callbackCaptor.capture());
 
@@ -363,8 +358,7 @@ class MergeRequestSseServiceTest {
             // Given
             SseEmitter connection = sut.subscribe();
 
-            ArgumentCaptor<Runnable> callbackCaptor =
-                    ArgumentCaptor.forClass(Runnable.class);
+            ArgumentCaptor<Runnable> callbackCaptor = ArgumentCaptor.forClass(Runnable.class);
 
             verify(connection).onTimeout(callbackCaptor.capture());
 

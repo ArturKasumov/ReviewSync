@@ -20,11 +20,12 @@ public class MergeRequestController {
 
     private final MergeRequestService mergeRequestService;
 
-    @GetMapping("/merge-requests")
-    public MergeRequestPageResponse getMergeRequestService(
-            @RequestParam GitLabMergeRequestStatus status,
-            @RequestParam(defaultValue = "0") @PositiveOrZero int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    @GetMapping(
+            path = "/merge-requests"
+    )
+    public MergeRequestPageResponse getMergeRequestService(@RequestParam GitLabMergeRequestStatus status,
+                                                           @RequestParam(defaultValue = "0") @PositiveOrZero int page,
+                                                           @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 
         return mergeRequestService.getMergeRequests(status, PageRequest.of(page, size));
     }

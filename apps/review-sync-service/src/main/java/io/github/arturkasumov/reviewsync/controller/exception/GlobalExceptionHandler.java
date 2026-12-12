@@ -43,6 +43,7 @@ public class GlobalExceptionHandler {
         if (exception.isForReturnValue()) {
             return handleUnexpectedException(exception);
         }
+
         return handleInvalidRequest();
     }
 

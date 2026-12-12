@@ -16,7 +16,8 @@ public class GitLabWebhookHandlerRegistry {
 
     public GitLabWebhookHandlerRegistry(List<GitLabWebhookHandler> handlers) {
         handlersByObjectKind = handlers.stream().collect(
-                Collectors.toUnmodifiableMap(GitLabWebhookHandler::objectKind, Function.identity()));
+                Collectors.toUnmodifiableMap(GitLabWebhookHandler::objectKind, Function.identity())
+        );
     }
 
     public Optional<GitLabWebhookHandler> getHandler(String objectKind) {

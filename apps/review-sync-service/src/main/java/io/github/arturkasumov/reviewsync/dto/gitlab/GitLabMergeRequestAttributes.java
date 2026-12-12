@@ -10,5 +10,6 @@ public record GitLabMergeRequestAttributes(
         @NotNull GitLabMergeRequestStatus action,
         @NotNull @Positive @JsonProperty("iid") Long mergeRequestId,
         @NotBlank String title,
-        @NotBlank String url) {
+        @NotBlank String url
+) {
 }

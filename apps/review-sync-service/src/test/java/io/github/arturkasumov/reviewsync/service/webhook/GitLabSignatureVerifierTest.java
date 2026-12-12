@@ -35,30 +35,23 @@ class GitLabSignatureVerifierTest {
     private static final long PROJECT_ID_2 = 2L;
     private static final long UNKNOWN_PROJECT_ID = 100L;
 
-    private static final String SIGNING_TOKEN_1 =
-            "whsec_dGVzdC1zaWduaW5nLWtleS1mb3ItcHJvamVjdC0xMjM=";
-
-    private static final String SIGNING_TOKEN_2 =
-            "whsec_dGVzdC1zaWduaW5nLWtleS1mb3ItcHJvamVjdC00NTY=";
-
-    private static final String DELIVERY_ID =
-            "test-delivery-550e8400-e29b-41d4-a716-446655440000";
-
-    private static final String INVALID_SIGNATURE =
-            "v1,aW52YWxpZC1zaWduYXR1cmU=";
+    private static final String SIGNING_TOKEN_1 = "whsec_dGVzdC1zaWduaW5nLWtleS1mb3ItcHJvamVjdC0xMjM=";
+    private static final String SIGNING_TOKEN_2 = "whsec_dGVzdC1zaWduaW5nLWtleS1mb3ItcHJvamVjdC00NTY=";
+    private static final String DELIVERY_ID = "test-delivery-550e8400-e29b-41d4-a716-446655440000";
+    private static final String INVALID_SIGNATURE = "v1,aW52YWxpZC1zaWduYXR1cmU=";
 
     private static final byte[] BODY = toBytes("""
-            {
-                "object_kind": "merge_request",
-                "project": {
-                    "id": 1
-                },
-                "object_attributes": {
-                    "id": 10,
-                    "action": "open"
-                }
-            }
-            """);
+                                               {
+                                                   "object_kind": "merge_request",
+                                                   "project": {
+                                                       "id": 1
+                                                   },
+                                                   "object_attributes": {
+                                                       "id": 10,
+                                                       "action": "open"
+                                                   }
+                                               }
+                                               """);
 
     @Mock
     private GitLabWebhookProperties properties;
@@ -71,10 +64,12 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldAcceptValidSigningTokens() {
             // Given
-            when(properties.signingTokens()).thenReturn(Map.of(
-                    PROJECT_ID_1, SIGNING_TOKEN_1,
-                    PROJECT_ID_2, SIGNING_TOKEN_2
-            ));
+            when(properties.signingTokens()).thenReturn(
+                    Map.of(
+                            PROJECT_ID_1, SIGNING_TOKEN_1,
+                            PROJECT_ID_2, SIGNING_TOKEN_2
+                    )
+            );
 
             // When / Then
             assertThatCode(() -> new GitLabSignatureVerifier(properties))
@@ -82,12 +77,13 @@ class GitLabSignatureVerifierTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "",
-                "test-signing-token",
-                "invalid_prefix_dGVzdA==",
-                "whsec_"
-        })
+        @ValueSource(
+                strings = {
+                        "",
+                        "test-signing-token",
+                        "invalid_prefix_dGVzdA==",
+                        "whsec_"
+                })
         void shouldRejectSigningTokenWithInvalidFormat(String token) {
             // Given
             when(properties.signingTokens()).thenReturn(
@@ -101,11 +97,12 @@ class GitLabSignatureVerifierTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "whsec_!!!",
-                "whsec_invalid-base64",
-                "whsec_===="
-        })
+        @ValueSource(
+                strings = {
+                        "whsec_!!!",
+                        "whsec_invalid-base64",
+                        "whsec_===="
+                })
         void shouldRejectSigningTokenWithInvalidBase64(String token) {
             // Given
             when(properties.signingTokens()).thenReturn(
@@ -124,10 +121,12 @@ class GitLabSignatureVerifierTest {
 
         @BeforeEach
         void setUp() {
-            when(properties.signingTokens()).thenReturn(Map.of(
-                    PROJECT_ID_1, SIGNING_TOKEN_1,
-                    PROJECT_ID_2, SIGNING_TOKEN_2
-            ));
+            when(properties.signingTokens()).thenReturn(
+                    Map.of(
+                            PROJECT_ID_1, SIGNING_TOKEN_1,
+                            PROJECT_ID_2, SIGNING_TOKEN_2
+                    )
+            );
 
             sut = new GitLabSignatureVerifier(properties);
         }
@@ -139,7 +138,8 @@ class GitLabSignatureVerifierTest {
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
                     currentTimestamp(),
-                    BODY);
+                    BODY
+            );
 
             // When / Then
             assertThatThrownBy(() -> sut.verify(null, headers, BODY))
@@ -155,7 +155,8 @@ class GitLabSignatureVerifierTest {
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
                     currentTimestamp(),
-                    BODY);
+                    BODY
+            );
 
             // When / Then
             assertThatThrownBy(() -> sut.verify(project, headers, BODY))
@@ -170,8 +171,8 @@ class GitLabSignatureVerifierTest {
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
                     currentTimestamp(),
-                    BODY);
-
+                    BODY
+            );
 
             // When / Then
             assertThatThrownBy(() -> sut.verify(project, headers, BODY))
@@ -184,10 +185,12 @@ class GitLabSignatureVerifierTest {
 
         @BeforeEach
         void setUp() {
-            when(properties.signingTokens()).thenReturn(Map.of(
-                    PROJECT_ID_1, SIGNING_TOKEN_1,
-                    PROJECT_ID_2, SIGNING_TOKEN_2
-            ));
+            when(properties.signingTokens()).thenReturn(
+                    Map.of(
+                            PROJECT_ID_1, SIGNING_TOKEN_1,
+                            PROJECT_ID_2, SIGNING_TOKEN_2
+                    )
+            );
 
             sut = new GitLabSignatureVerifier(properties);
         }
@@ -234,27 +237,30 @@ class GitLabSignatureVerifierTest {
 
         @BeforeEach
         void setUp() {
-            when(properties.signingTokens()).thenReturn(Map.of(
-                    PROJECT_ID_1, SIGNING_TOKEN_1,
-                    PROJECT_ID_2, SIGNING_TOKEN_2
-            ));
+            when(properties.signingTokens()).thenReturn(
+                    Map.of(
+                            PROJECT_ID_1, SIGNING_TOKEN_1,
+                            PROJECT_ID_2, SIGNING_TOKEN_2
+                    )
+            );
 
             sut = new GitLabSignatureVerifier(properties);
         }
 
         @ParameterizedTest
         @NullAndEmptySource
-        @ValueSource(strings = {
-                " ",
-                "invalid-timestamp",
-                "-123",
-                "+123",
-                "123.45",
-                "123abc",
-                "2026-12-09T08:00:00Z",
-                "9223372036854775808",
-                "12345678901234567890"
-        })
+        @ValueSource(
+                strings = {
+                        " ",
+                        "invalid-timestamp",
+                        "-123",
+                        "+123",
+                        "123.45",
+                        "123abc",
+                        "2026-12-09T08:00:00Z",
+                        "9223372036854775808",
+                        "12345678901234567890"
+                })
         void shouldRejectInvalidTimestamp(String timestamp) {
             // Given
             GitLabProject project = new GitLabProject(PROJECT_ID_1);
@@ -321,10 +327,12 @@ class GitLabSignatureVerifierTest {
 
         @BeforeEach
         void setUp() {
-            when(properties.signingTokens()).thenReturn(Map.of(
-                    PROJECT_ID_1, SIGNING_TOKEN_1,
-                    PROJECT_ID_2, SIGNING_TOKEN_2
-            ));
+            when(properties.signingTokens()).thenReturn(
+                    Map.of(
+                            PROJECT_ID_1, SIGNING_TOKEN_1,
+                            PROJECT_ID_2, SIGNING_TOKEN_2
+                    )
+            );
 
             sut = new GitLabSignatureVerifier(properties);
         }
@@ -337,7 +345,8 @@ class GitLabSignatureVerifierTest {
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
                     currentTimestamp(),
-                    BODY);
+                    BODY
+            );
 
             // When / Then
             assertThatCode(() -> sut.verify(project, headers, BODY))
@@ -389,17 +398,17 @@ class GitLabSignatureVerifierTest {
             );
 
             byte[] modifiedBody = toBytes("""
-                    {
-                        "object_kind": "merge_request",
-                        "project": {
-                            "id": 1
-                        },
-                        "object_attributes": {
-                            "id": 10,
-                            "action": "close"
-                        }
-                    }
-                    """);
+                                          {
+                                              "object_kind": "merge_request",
+                                              "project": {
+                                                  "id": 1
+                                              },
+                                              "object_attributes": {
+                                                  "id": 10,
+                                                  "action": "close"
+                                              }
+                                          }
+                                          """);
 
             // When / Then
             assertThatThrownBy(() -> sut.verify(project, headers, modifiedBody))
@@ -436,7 +445,8 @@ class GitLabSignatureVerifierTest {
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
                     currentTimestamp(),
-                    BODY);
+                    BODY
+            );
 
             String modifiedTimestamp = String.valueOf(
                     Long.parseLong(originalHeaders.timestamp()) + 10
@@ -461,7 +471,8 @@ class GitLabSignatureVerifierTest {
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
                     currentTimestamp(),
-                    BODY);
+                    BODY
+            );
 
             GitLabDeliveryHeaders headers = new GitLabDeliveryHeaders(
                     validHeaders.deliveryId(),
@@ -498,7 +509,8 @@ class GitLabSignatureVerifierTest {
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
                     currentTimestamp(),
-                    BODY);
+                    BODY
+            );
 
             GitLabDeliveryHeaders headers = new GitLabDeliveryHeaders(
                     validHeaders.deliveryId(),

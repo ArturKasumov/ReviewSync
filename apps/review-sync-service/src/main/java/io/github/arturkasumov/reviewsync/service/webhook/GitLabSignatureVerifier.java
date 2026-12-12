@@ -36,11 +36,15 @@ public class GitLabSignatureVerifier {
 
     public GitLabSignatureVerifier(GitLabWebhookProperties properties) {
         this.signingKeysByProjectId = properties.signingTokens().entrySet().stream()
-                .collect(Collectors.toUnmodifiableMap(
-                        Map.Entry::getKey,
-                        entry -> decodeSigningKey(
-                                entry.getKey(),
-                                entry.getValue())));
+                .collect(
+                        Collectors.toUnmodifiableMap(
+                                Map.Entry::getKey,
+                                entry -> decodeSigningKey(
+                                        entry.getKey(),
+                                        entry.getValue()
+                                )
+                        )
+                );
     }
 
     public void verify(GitLabProject project, GitLabDeliveryHeaders headers, byte[] body) {
@@ -75,8 +79,7 @@ public class GitLabSignatureVerifier {
             Mac mac = Mac.getInstance(HMAC_ALGORITHM);
             mac.init(signingKey);
 
-            String signedContentPrefix =
-                    headers.deliveryId() + "." + headers.timestamp() + ".";
+            String signedContentPrefix = headers.deliveryId() + "." + headers.timestamp() + ".";
 
             mac.update(toUtf8Bytes(signedContentPrefix));
 
@@ -120,7 +123,8 @@ public class GitLabSignatureVerifier {
 
             throw new IllegalArgumentException(
                     "Signing token for GitLab project " + projectId
-                            + " must have the form whsec_<base64>");
+                            + " must have the form whsec_<base64>"
+            );
         }
 
         byte[] decodedKey;
@@ -128,10 +132,11 @@ public class GitLabSignatureVerifier {
         try {
             decodedKey = Base64.getDecoder()
                     .decode(token.substring(SIGNING_TOKEN_PREFIX.length()));
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException(
-                    "Signing token for GitLab project " + projectId
-                            + " must contain valid base64", e);
+                    "Signing token for GitLab project " + projectId + " must contain valid base64",
+                    exception
+            );
         }
 
         return new SecretKeySpec(decodedKey, HMAC_ALGORITHM);

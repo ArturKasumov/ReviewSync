@@ -9,5 +9,6 @@ public record MergeRequestResponse(
         String url,
         String authorName,
         String authorAvatarUrl,
-        GitLabMergeRequestStatus status) {
+        GitLabMergeRequestStatus status
+) {
 }

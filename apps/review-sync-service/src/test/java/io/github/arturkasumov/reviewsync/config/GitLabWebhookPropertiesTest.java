@@ -17,11 +17,9 @@ class GitLabWebhookPropertiesTest {
     private static final long FIRST_PROJECT_ID = 123L;
     private static final long SECOND_PROJECT_ID = 456L;
 
-    private static final String FIRST_SIGNING_TOKEN =
-            "whsec_test_first_project";
+    private static final String FIRST_SIGNING_TOKEN = "whsec_test_first_project";
 
-    private static final String SECOND_SIGNING_TOKEN =
-            "whsec_test_second_project";
+    private static final String SECOND_SIGNING_TOKEN = "whsec_test_second_project";
 
     @Nested
     class Constructor {
@@ -35,8 +33,7 @@ class GitLabWebhookPropertiesTest {
             );
 
             // When
-            GitLabWebhookProperties sut =
-                    new GitLabWebhookProperties(signingTokens);
+            GitLabWebhookProperties sut = new GitLabWebhookProperties(signingTokens);
 
             // Then
             assertThat(sut.signingTokens())
@@ -58,8 +55,7 @@ class GitLabWebhookPropertiesTest {
         @ValueSource(longs = {0L, -1L, -123L})
         void shouldRejectNonPositiveProjectId(long projectId) {
             // Given
-            Map<Long, String> signingTokens =
-                    Map.of(projectId, FIRST_SIGNING_TOKEN);
+            Map<Long, String> signingTokens = Map.of(projectId, FIRST_SIGNING_TOKEN);
 
             // When / Then
             assertThatThrownBy(() -> new GitLabWebhookProperties(signingTokens))
@@ -89,18 +85,17 @@ class GitLabWebhookPropertiesTest {
     @Nested
     class SigningTokensConverter {
 
-        private final GitLabWebhookProperties.SigningTokensConverter sut =
-                new GitLabWebhookProperties.SigningTokensConverter();
+        private final GitLabWebhookProperties.SigningTokensConverter sut = new GitLabWebhookProperties.SigningTokensConverter();
 
         @Test
         void shouldConvertJsonToSigningTokens() {
             // Given
             String source = """
-                    {
-                        "123": "whsec_test_first_project",
-                        "456": "whsec_test_second_project"
-                    }
-                    """;
+                            {
+                                "123": "whsec_test_first_project",
+                                "456": "whsec_test_second_project"
+                            }
+                            """;
 
             // When
             Map<Long, String> result = sut.convert(source);
@@ -128,17 +123,18 @@ class GitLabWebhookPropertiesTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "",
-                "   ",
-                "invalid-json",
-                "{\"123\":",
-                "[]",
-                "\"whsec_test_project\"",
-                "{\"invalid\": \"whsec_test_project\"}",
-                "{\"9223372036854775808\": \"whsec_test_project\"}",
-                "{\"123\": {\"token\": \"whsec_test_project\"}}"
-        })
+        @ValueSource(
+                strings = {
+                        "",
+                        "   ",
+                        "invalid-json",
+                        "{\"123\":",
+                        "[]",
+                        "\"whsec_test_project\"",
+                        "{\"invalid\": \"whsec_test_project\"}",
+                        "{\"9223372036854775808\": \"whsec_test_project\"}",
+                        "{\"123\": {\"token\": \"whsec_test_project\"}}"
+                })
         void shouldRejectInvalidSigningTokensConfiguration(String source) {
             // When / Then
             assertThatThrownBy(() -> sut.convert(source))

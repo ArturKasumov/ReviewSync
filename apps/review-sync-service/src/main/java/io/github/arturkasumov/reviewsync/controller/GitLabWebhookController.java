@@ -8,7 +8,6 @@ import io.github.arturkasumov.reviewsync.service.webhook.GitLabWebhookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -24,13 +23,18 @@ public class GitLabWebhookController {
     private final GitLabWebhookPayloadReader payloadReader;
     private final GitLabWebhookService webhookService;
 
-    @PostMapping(path = "/webhooks/gitlab")
+    @PostMapping(
+            path = "/webhooks/gitlab"
+    )
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void receive(@RequestHeader HttpHeaders headers, @RequestBody byte[] body) {
+    public void receive(@RequestHeader HttpHeaders headers,
+                        @RequestBody byte[] body) {
+
         GitLabDeliveryHeaders deliveryHeaders = new GitLabDeliveryHeaders(
                 headers.getFirst(WEBHOOK_ID_HEADER),
                 headers.getFirst(WEBHOOK_TIMESTAMP_HEADER),
-                headers.getFirst(WEBHOOK_SIGNATURE_HEADER));
+                headers.getFirst(WEBHOOK_SIGNATURE_HEADER)
+        );
 
         GitLabWebhookPayload webhookPayload = payloadReader.readPayload(body, GitLabWebhookPayload.class);
         signatureVerifier.verify(webhookPayload.project(), deliveryHeaders, body);

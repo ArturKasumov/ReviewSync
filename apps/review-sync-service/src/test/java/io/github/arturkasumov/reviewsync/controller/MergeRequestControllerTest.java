@@ -44,8 +44,10 @@ class MergeRequestControllerTest {
                 .thenReturn(response);
 
         // When
-        ResultActions result = mockMvc.perform(get(URL)
-                .param("status", status.name()));
+        ResultActions result = mockMvc.perform(
+                get(URL)
+                        .param("status", status.name())
+        );
 
         // Then
         result.andExpect(status().isOk())
@@ -66,10 +68,12 @@ class MergeRequestControllerTest {
                 .thenReturn(response);
 
         // When
-        ResultActions result = mockMvc.perform(get(URL)
-                .param("status", status.name())
-                .param("page", "2")
-                .param("size", "50"));
+        ResultActions result = mockMvc.perform(
+                get(URL)
+                        .param("status", status.name())
+                        .param("page", "2")
+                        .param("size", "50")
+        );
 
         // Then
         result.andExpect(status().isOk())
@@ -89,15 +93,18 @@ class MergeRequestControllerTest {
             "0, abc"
     })
     void shouldRejectInvalidPagination(String page,
-                                       String size) throws Exception {
+                                       String size)
+            throws Exception {
         // Given
         GitLabMergeRequestStatus status = GitLabMergeRequestStatus.OPEN;
 
         // When
-        ResultActions result = mockMvc.perform(get(URL)
-                .param("status", status.name())
-                .param("page", page)
-                .param("size", size));
+        ResultActions result = mockMvc.perform(
+                get(URL)
+                        .param("status", status.name())
+                        .param("page", page)
+                        .param("size", size)
+        );
 
         // Then
         result.andExpect(status().isBadRequest());
@@ -141,15 +148,21 @@ class MergeRequestControllerTest {
                 .thenThrow(new RuntimeException("Unexpected error"));
 
         // When
-        ResultActions result = mockMvc.perform(get(URL)
-                .param("status", status.name()));
+        ResultActions result = mockMvc.perform(
+                get(URL)
+                        .param("status", status.name())
+        );
 
         // Then
         result.andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.code")
-                        .value(ErrorCode.INTERNAL_ERROR.code()))
-                .andExpect(jsonPath("$.message")
-                        .value(ErrorCode.INTERNAL_ERROR.defaultMessage()))
+                .andExpect(
+                        jsonPath("$.code")
+                                .value(ErrorCode.INTERNAL_ERROR.code())
+                )
+                .andExpect(
+                        jsonPath("$.message")
+                                .value(ErrorCode.INTERNAL_ERROR.defaultMessage())
+                )
                 .andExpect(jsonPath("$.details").doesNotExist());
 
         verify(mergeRequestService).getMergeRequests(status, pageable);

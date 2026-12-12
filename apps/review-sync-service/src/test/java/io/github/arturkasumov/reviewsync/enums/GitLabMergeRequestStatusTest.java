@@ -25,24 +25,23 @@ class GitLabMergeRequestStatusTest {
     })
     void shouldMapToEnum(String value, GitLabMergeRequestStatus expectedStatus) {
         // When
-        GitLabMergeRequestStatus result =
-                GitLabMergeRequestStatus.fromValue(value);
+        GitLabMergeRequestStatus result = GitLabMergeRequestStatus.fromValue(value);
 
         // Then
         assertThat(result).isEqualTo(expectedStatus);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "unsupported",
-            "deleted",
-            "created",
-            "123"
-    })
+    @ValueSource(
+            strings = {
+                    "unsupported",
+                    "deleted",
+                    "created",
+                    "123"
+            })
     void shouldReturnUnknownWhenValueIsNotRecognized(String value) {
         // When
-        GitLabMergeRequestStatus result =
-                GitLabMergeRequestStatus.fromValue(value);
+        GitLabMergeRequestStatus result = GitLabMergeRequestStatus.fromValue(value);
 
         // Then
         assertThat(result)

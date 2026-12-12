@@ -33,8 +33,7 @@ class GlobalExceptionHandlerTest {
                                                       ErrorCode expectedErrorCode,
                                                       HttpStatus expectedStatusCode) {
             // When
-            ResponseEntity<ReviewSyncApiError> result =
-                    sut.handleReviewSyncException(exception);
+            ResponseEntity<ReviewSyncApiError> result = sut.handleReviewSyncException(exception);
 
             // Then
             assertThat(result.getStatusCode())
@@ -80,9 +79,11 @@ class GlobalExceptionHandlerTest {
 
             assertThat(result.getBody())
                     .usingRecursiveComparison()
-                    .isEqualTo(new ReviewSyncApiError(
-                            ErrorCode.INVALID_REQUEST
-                    ));
+                    .isEqualTo(
+                            new ReviewSyncApiError(
+                                    ErrorCode.INVALID_REQUEST
+                            )
+                    );
         }
     }
 
@@ -92,14 +93,12 @@ class GlobalExceptionHandlerTest {
         @Test
         void shouldReturnBadRequestWhenMethodArgumentsAreInvalid() {
             // Given
-            HandlerMethodValidationException exception =
-                    mock(HandlerMethodValidationException.class);
+            HandlerMethodValidationException exception = mock(HandlerMethodValidationException.class);
 
             when(exception.isForReturnValue()).thenReturn(false);
 
             // When
-            ResponseEntity<ReviewSyncApiError> result =
-                    sut.handleMethodValidationException(exception);
+            ResponseEntity<ReviewSyncApiError> result = sut.handleMethodValidationException(exception);
 
             // Then
             assertThat(result.getStatusCode())
@@ -107,22 +106,22 @@ class GlobalExceptionHandlerTest {
 
             assertThat(result.getBody())
                     .usingRecursiveComparison()
-                    .isEqualTo(new ReviewSyncApiError(
-                            ErrorCode.INVALID_REQUEST
-                    ));
+                    .isEqualTo(
+                            new ReviewSyncApiError(
+                                    ErrorCode.INVALID_REQUEST
+                            )
+                    );
         }
 
         @Test
         void shouldReturnInternalServerErrorWhenReturnValueIsInvalid() {
             // Given
-            HandlerMethodValidationException exception =
-                    mock(HandlerMethodValidationException.class);
+            HandlerMethodValidationException exception = mock(HandlerMethodValidationException.class);
 
             when(exception.isForReturnValue()).thenReturn(true);
 
             // When
-            ResponseEntity<ReviewSyncApiError> result =
-                    sut.handleMethodValidationException(exception);
+            ResponseEntity<ReviewSyncApiError> result = sut.handleMethodValidationException(exception);
 
             // Then
             assertThat(result.getStatusCode())
@@ -130,9 +129,11 @@ class GlobalExceptionHandlerTest {
 
             assertThat(result.getBody())
                     .usingRecursiveComparison()
-                    .isEqualTo(new ReviewSyncApiError(
-                            ErrorCode.INTERNAL_ERROR
-                    ));
+                    .isEqualTo(
+                            new ReviewSyncApiError(
+                                    ErrorCode.INTERNAL_ERROR
+                            )
+                    );
         }
     }
 
@@ -142,12 +143,10 @@ class GlobalExceptionHandlerTest {
         @Test
         void shouldReturnInternalServerError() {
             // Given
-            Exception exception =
-                    new IllegalStateException("Unexpected error");
+            Exception exception = new IllegalStateException("Unexpected error");
 
             // When
-            ResponseEntity<ReviewSyncApiError> result =
-                    sut.handleUnexpectedException(exception);
+            ResponseEntity<ReviewSyncApiError> result = sut.handleUnexpectedException(exception);
 
             // Then
             assertThat(result.getStatusCode())
@@ -155,9 +154,11 @@ class GlobalExceptionHandlerTest {
 
             assertThat(result.getBody())
                     .usingRecursiveComparison()
-                    .isEqualTo(new ReviewSyncApiError(
-                            ErrorCode.INTERNAL_ERROR
-                    ));
+                    .isEqualTo(
+                            new ReviewSyncApiError(
+                                    ErrorCode.INTERNAL_ERROR
+                            )
+                    );
         }
     }
 }

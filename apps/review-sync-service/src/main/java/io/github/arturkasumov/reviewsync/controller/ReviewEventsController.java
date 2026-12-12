@@ -19,7 +19,10 @@ public class ReviewEventsController {
 
     private final MergeRequestSseService mergeRequestSseService;
 
-    @GetMapping(path = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping(
+            path = "/events",
+            produces = MediaType.TEXT_EVENT_STREAM_VALUE
+    )
     public ResponseEntity<SseEmitter> subscribe() throws IOException {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noCache())

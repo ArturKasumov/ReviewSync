@@ -71,8 +71,7 @@ class GitLabWebhookHandlerRegistryTest {
         void shouldReturnHandlerWhenObjectKindIsRegistered() {
             // Given
             GitLabWebhookHandler handler = createHandler(MERGE_REQUEST);
-            GitLabWebhookHandlerRegistry sut =
-                    new GitLabWebhookHandlerRegistry(List.of(handler));
+            GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of(handler));
 
             // When
             Optional<GitLabWebhookHandler> result = sut.getHandler(MERGE_REQUEST);
@@ -85,8 +84,7 @@ class GitLabWebhookHandlerRegistryTest {
         void shouldReturnEmptyWhenObjectKindIsNotRegistered() {
             // Given
             GitLabWebhookHandler handler = createHandler(MERGE_REQUEST);
-            GitLabWebhookHandlerRegistry sut =
-                    new GitLabWebhookHandlerRegistry(List.of(handler));
+            GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of(handler));
 
             // When
             Optional<GitLabWebhookHandler> result = sut.getHandler(UNKNOWN);
@@ -98,8 +96,7 @@ class GitLabWebhookHandlerRegistryTest {
         @Test
         void shouldReturnEmptyWhenNoHandlersAreRegistered() {
             // Given
-            GitLabWebhookHandlerRegistry sut =
-                    new GitLabWebhookHandlerRegistry(List.of());
+            GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of());
 
             // When
             Optional<GitLabWebhookHandler> result = sut.getHandler(MERGE_REQUEST);
@@ -112,8 +109,7 @@ class GitLabWebhookHandlerRegistryTest {
         void shouldRejectNullObjectKind() {
             // Given
             GitLabWebhookHandler handler = createHandler(MERGE_REQUEST);
-            GitLabWebhookHandlerRegistry sut =
-                    new GitLabWebhookHandlerRegistry(List.of(handler));
+            GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of(handler));
 
             // When / Then
             assertThatThrownBy(() -> sut.getHandler(null))
