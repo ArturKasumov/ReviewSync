@@ -10,9 +10,9 @@
         <setting id="org.eclipse.jdt.core.formatter.number_of_empty_lines_to_preserve" value="1"/>
         <!-- Align text block contents and closing quotes with the opening quotes. -->
         <setting id="org.eclipse.jdt.core.formatter.text_block_indentation" value="1"/>
-        <!-- Use one argument per line for annotations that wrap. -->
-        <setting id="org.eclipse.jdt.core.formatter.alignment_for_arguments_in_annotation" value="48"/>
-        <setting id="org.eclipse.jdt.core.formatter.parentheses_positions_in_annotation" value="preserve_positions"/>
+        <!-- Put annotation arguments on separate lines, with line breaks after the opening and before the closing parenthesis. -->
+        <setting id="org.eclipse.jdt.core.formatter.alignment_for_arguments_in_annotation" value="49"/>
+        <setting id="org.eclipse.jdt.core.formatter.parentheses_positions_in_annotation" value="separate_lines_if_wrapped"/>
         <!-- Wrap declaration parameters one per line after the first, aligned to its column. -->
         <setting id="org.eclipse.jdt.core.formatter.alignment_for_parameters_in_method_declaration" value="82"/>
         <setting id="org.eclipse.jdt.core.formatter.parentheses_positions_in_method_delcaration" value="preserve_positions"/>
