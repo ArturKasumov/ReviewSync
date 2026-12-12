@@ -38,19 +38,30 @@ class ReviewEventsControllerTest {
                 .thenReturn(emitter);
 
         // When
-        ResultActions result = mockMvc.perform(get(URL)
-                .accept(MediaType.TEXT_EVENT_STREAM));
+        ResultActions result = mockMvc.perform(
+                get(URL)
+                        .accept(MediaType.TEXT_EVENT_STREAM)
+        );
 
         // Then
         try {
             result.andExpect(status().isOk())
                     .andExpect(request().asyncStarted())
-                    .andExpect(content().contentTypeCompatibleWith(
-                            MediaType.TEXT_EVENT_STREAM))
-                    .andExpect(header().string(
-                            HttpHeaders.CACHE_CONTROL, "no-cache"))
-                    .andExpect(header().string(
-                            "X-Accel-Buffering", "no"));
+                    .andExpect(
+                            content().contentTypeCompatibleWith(
+                                    MediaType.TEXT_EVENT_STREAM
+                            )
+                    )
+                    .andExpect(
+                            header().string(
+                                    HttpHeaders.CACHE_CONTROL, "no-cache"
+                            )
+                    )
+                    .andExpect(
+                            header().string(
+                                    "X-Accel-Buffering", "no"
+                            )
+                    );
 
             verify(mergeRequestSseService).subscribe();
         } finally {
@@ -68,18 +79,27 @@ class ReviewEventsControllerTest {
                 .thenThrow(exception);
 
         // When
-        ResultActions result = mockMvc.perform(get(URL)
-                .accept(MediaType.TEXT_EVENT_STREAM));
+        ResultActions result = mockMvc.perform(
+                get(URL)
+                        .accept(MediaType.TEXT_EVENT_STREAM)
+        );
 
         // Then
         result.andExpect(status().isInternalServerError())
                 .andExpect(request().asyncNotStarted())
-                .andExpect(content().contentTypeCompatibleWith(
-                        MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.code")
-                        .value(ErrorCode.INTERNAL_ERROR.code()))
-                .andExpect(jsonPath("$.message")
-                        .value(ErrorCode.INTERNAL_ERROR.defaultMessage()))
+                .andExpect(
+                        content().contentTypeCompatibleWith(
+                                MediaType.APPLICATION_JSON
+                        )
+                )
+                .andExpect(
+                        jsonPath("$.code")
+                                .value(ErrorCode.INTERNAL_ERROR.code())
+                )
+                .andExpect(
+                        jsonPath("$.message")
+                                .value(ErrorCode.INTERNAL_ERROR.defaultMessage())
+                )
                 .andExpect(jsonPath("$.details").doesNotExist());
 
         verify(mergeRequestSseService).subscribe();

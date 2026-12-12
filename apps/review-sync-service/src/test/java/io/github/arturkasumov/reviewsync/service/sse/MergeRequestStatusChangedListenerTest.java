@@ -39,8 +39,7 @@ class MergeRequestStatusChangedListenerTest {
         @Test
         void shouldPropagateExceptionWhenBroadcastFails() {
             // Given
-            Exception exception =
-                    new IllegalStateException("Failed to broadcast change");
+            Exception exception = new IllegalStateException("Failed to broadcast change");
 
             doThrow(exception)
                     .when(mergeRequestSseService)

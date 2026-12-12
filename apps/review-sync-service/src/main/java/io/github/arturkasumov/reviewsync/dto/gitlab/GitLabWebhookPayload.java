@@ -9,5 +9,6 @@ public record GitLabWebhookPayload(
         @NotBlank @JsonProperty("object_kind") String objectKind,
         @NotNull @Valid GitLabProject project,
         @NotNull @Valid GitLabUser user,
-        @NotNull @Valid @JsonProperty("object_attributes") GitLabMergeRequestAttributes objectAttributes) {
+        @NotNull @Valid @JsonProperty("object_attributes") GitLabMergeRequestAttributes objectAttributes
+) {
 }

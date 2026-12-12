@@ -56,10 +56,12 @@ class MergeRequestServiceTest {
 
     @BeforeEach
     void setUp() {
-        when(properties.signingTokens()).thenReturn(Map.of(
-                1L, "test_whsec_a8f3c91e7b2d4f60",
-                2L, "test_whsec_b5e2d84f9c1a7630"
-        ));
+        when(properties.signingTokens()).thenReturn(
+                Map.of(
+                        1L, "test_whsec_a8f3c91e7b2d4f60",
+                        2L, "test_whsec_b5e2d84f9c1a7630"
+                )
+        );
 
         sut = new MergeRequestService(
                 repository,
@@ -76,14 +78,16 @@ class MergeRequestServiceTest {
             // Given
             MergeRequestStatusChange change = createStatusChange(OPEN);
 
-            when(repository.insertOpened(
-                    PROJECT_ID,
-                    MERGE_REQUEST_ID,
-                    TITLE,
-                    URL,
-                    AUTHOR_NAME,
-                    AUTHOR_AVATAR_URL
-            )).thenReturn(1);
+            when(
+                    repository.insertOpened(
+                            PROJECT_ID,
+                            MERGE_REQUEST_ID,
+                            TITLE,
+                            URL,
+                            AUTHOR_NAME,
+                            AUTHOR_AVATAR_URL
+                    )
+            ).thenReturn(1);
 
             // When
             sut.applyStatusChange(change);
@@ -107,12 +111,14 @@ class MergeRequestServiceTest {
             // Given
             MergeRequestStatusChange change = createStatusChange(CLOSE);
 
-            when(repository.closeOpened(
-                    PROJECT_ID,
-                    MERGE_REQUEST_ID,
-                    TITLE,
-                    URL
-            )).thenReturn(1);
+            when(
+                    repository.closeOpened(
+                            PROJECT_ID,
+                            MERGE_REQUEST_ID,
+                            TITLE,
+                            URL
+                    )
+            ).thenReturn(1);
 
             // When
             sut.applyStatusChange(change);
@@ -134,14 +140,16 @@ class MergeRequestServiceTest {
             // Given
             MergeRequestStatusChange change = createStatusChange(OPEN);
 
-            when(repository.insertOpened(
-                    PROJECT_ID,
-                    MERGE_REQUEST_ID,
-                    TITLE,
-                    URL,
-                    AUTHOR_NAME,
-                    AUTHOR_AVATAR_URL
-            )).thenReturn(0);
+            when(
+                    repository.insertOpened(
+                            PROJECT_ID,
+                            MERGE_REQUEST_ID,
+                            TITLE,
+                            URL,
+                            AUTHOR_NAME,
+                            AUTHOR_AVATAR_URL
+                    )
+            ).thenReturn(0);
 
             // When
             sut.applyStatusChange(change);
@@ -164,12 +172,14 @@ class MergeRequestServiceTest {
             // Given
             MergeRequestStatusChange change = createStatusChange(CLOSE);
 
-            when(repository.closeOpened(
-                    PROJECT_ID,
-                    MERGE_REQUEST_ID,
-                    TITLE,
-                    URL
-            )).thenReturn(0);
+            when(
+                    repository.closeOpened(
+                            PROJECT_ID,
+                            MERGE_REQUEST_ID,
+                            TITLE,
+                            URL
+                    )
+            ).thenReturn(0);
 
             // When
             sut.applyStatusChange(change);
@@ -191,14 +201,16 @@ class MergeRequestServiceTest {
             MergeRequestStatusChange change = createStatusChange(OPEN);
             Exception exception = new IllegalStateException("Database error");
 
-            when(repository.insertOpened(
-                    PROJECT_ID,
-                    MERGE_REQUEST_ID,
-                    TITLE,
-                    URL,
-                    AUTHOR_NAME,
-                    AUTHOR_AVATAR_URL
-            )).thenThrow(exception);
+            when(
+                    repository.insertOpened(
+                            PROJECT_ID,
+                            MERGE_REQUEST_ID,
+                            TITLE,
+                            URL,
+                            AUTHOR_NAME,
+                            AUTHOR_AVATAR_URL
+                    )
+            ).thenThrow(exception);
 
             // When / Then
             assertThatThrownBy(() -> sut.applyStatusChange(change))
@@ -216,30 +228,36 @@ class MergeRequestServiceTest {
             // Given
             MergeRequest mergeRequest = createMergeRequest(OPEN);
 
-            when(repository.findByProjectsAndStatus(
-                    PROJECT_IDS,
-                    OPEN,
-                    PAGE_REQUEST
-            )).thenReturn(new SliceImpl<>(
-                    List.of(mergeRequest),
-                    PAGE_REQUEST,
-                    false
-            ));
+            when(
+                    repository.findByProjectsAndStatus(
+                            PROJECT_IDS,
+                            OPEN,
+                            PAGE_REQUEST
+                    )
+            ).thenReturn(
+                    new SliceImpl<>(
+                            List.of(mergeRequest),
+                            PAGE_REQUEST,
+                            false
+                    )
+            );
 
             // When
             MergeRequestPageResponse response = sut.getMergeRequests(OPEN, PAGE_REQUEST);
 
             // Then
             assertThat(response.mergeRequests())
-                    .containsExactly(new MergeRequestResponse(
-                            PROJECT_ID,
-                            MERGE_REQUEST_ID,
-                            TITLE,
-                            URL,
-                            AUTHOR_NAME,
-                            AUTHOR_AVATAR_URL,
-                            OPEN
-                    ));
+                    .containsExactly(
+                            new MergeRequestResponse(
+                                    PROJECT_ID,
+                                    MERGE_REQUEST_ID,
+                                    TITLE,
+                                    URL,
+                                    AUTHOR_NAME,
+                                    AUTHOR_AVATAR_URL,
+                                    OPEN
+                            )
+                    );
 
             assertThat(response.hasNextPage()).isFalse();
 
@@ -253,15 +271,19 @@ class MergeRequestServiceTest {
         @Test
         void shouldReturnEmptyPageWhenNoMergeRequestsExist() {
             // Given
-            when(repository.findByProjectsAndStatus(
-                    PROJECT_IDS,
-                    OPEN,
-                    PAGE_REQUEST
-            )).thenReturn(new SliceImpl<>(
-                    List.of(),
-                    PAGE_REQUEST,
-                    false
-            ));
+            when(
+                    repository.findByProjectsAndStatus(
+                            PROJECT_IDS,
+                            OPEN,
+                            PAGE_REQUEST
+                    )
+            ).thenReturn(
+                    new SliceImpl<>(
+                            List.of(),
+                            PAGE_REQUEST,
+                            false
+                    )
+            );
 
             // When
             MergeRequestPageResponse response = sut.getMergeRequests(OPEN, PAGE_REQUEST);
@@ -276,15 +298,19 @@ class MergeRequestServiceTest {
             // Given
             MergeRequest mergeRequest = createMergeRequest(OPEN);
 
-            when(repository.findByProjectsAndStatus(
-                    PROJECT_IDS,
-                    OPEN,
-                    PAGE_REQUEST
-            )).thenReturn(new SliceImpl<>(
-                    List.of(mergeRequest),
-                    PAGE_REQUEST,
-                    true
-            ));
+            when(
+                    repository.findByProjectsAndStatus(
+                            PROJECT_IDS,
+                            OPEN,
+                            PAGE_REQUEST
+                    )
+            ).thenReturn(
+                    new SliceImpl<>(
+                            List.of(mergeRequest),
+                            PAGE_REQUEST,
+                            true
+                    )
+            );
 
             // When
             MergeRequestPageResponse response = sut.getMergeRequests(OPEN, PAGE_REQUEST);
@@ -298,11 +324,13 @@ class MergeRequestServiceTest {
             // Given
             Exception exception = new IllegalStateException("Database error");
 
-            when(repository.findByProjectsAndStatus(
-                    PROJECT_IDS,
-                    OPEN,
-                    PAGE_REQUEST
-            )).thenThrow(exception);
+            when(
+                    repository.findByProjectsAndStatus(
+                            PROJECT_IDS,
+                            OPEN,
+                            PAGE_REQUEST
+                    )
+            ).thenThrow(exception);
 
             // When / Then
             assertThatThrownBy(

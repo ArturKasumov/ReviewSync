@@ -72,8 +72,7 @@ class GitLabWebhookServiceTest {
         @Test
         void shouldPropagateExceptionWhenHandlerFails() {
             // Given
-            Exception exception =
-                    new IllegalStateException("Webhook processing failed");
+            Exception exception = new IllegalStateException("Webhook processing failed");
 
             when(payload.objectKind()).thenReturn(MERGE_REQUEST);
 
@@ -92,8 +91,7 @@ class GitLabWebhookServiceTest {
         @Test
         void shouldPropagateExceptionWhenRegistryFails() {
             // Given
-            Exception exception =
-                    new IllegalStateException("Handler lookup failed");
+            Exception exception = new IllegalStateException("Handler lookup failed");
 
             when(payload.objectKind()).thenReturn(MERGE_REQUEST);
 

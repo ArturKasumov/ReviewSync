@@ -13,21 +13,26 @@ import java.util.Set;
 
 public interface MergeRequestRepository extends JpaRepository<MergeRequest, MergeRequestId> {
 
-    @Query("""
-            SELECT request FROM MergeRequest request
-            WHERE request.id.projectId IN :projectIds AND request.status = :status
-            ORDER BY request.id.mergeRequestId DESC, request.id.projectId ASC
-            """)
+    @Query(
+            value = """
+                    SELECT request FROM MergeRequest request
+                    WHERE request.id.projectId IN :projectIds AND request.status = :status
+                    ORDER BY request.id.mergeRequestId DESC, request.id.projectId ASC
+                    """
+    )
     Slice<MergeRequest> findByProjectsAndStatus(Set<Long> projectIds,
                                                 GitLabMergeRequestStatus status,
                                                 Pageable pageable);
 
     @Modifying
-    @Query(value = """
-            INSERT INTO merge_request (project_id, merge_request_id, title, url, author_name, author_avatar_url, status)
-            VALUES (:projectId, :mergeRequestId, :title, :url, :authorName, :authorAvatarUrl, 'OPEN')
-            ON CONFLICT (project_id, merge_request_id) DO NOTHING
-            """, nativeQuery = true)
+    @Query(
+            value = """
+                    INSERT INTO merge_request (project_id, merge_request_id, title, url, author_name, author_avatar_url, status)
+                    VALUES (:projectId, :mergeRequestId, :title, :url, :authorName, :authorAvatarUrl, 'OPEN')
+                    ON CONFLICT (project_id, merge_request_id) DO NOTHING
+                    """,
+            nativeQuery = true
+    )
     int insertOpened(long projectId,
                      long mergeRequestId,
                      String title,
@@ -36,11 +41,14 @@ public interface MergeRequestRepository extends JpaRepository<MergeRequest, Merg
                      String authorAvatarUrl);
 
     @Modifying
-    @Query(value = """
-            UPDATE merge_request
-            SET title = :title, url = :url, status = 'CLOSE'
-            WHERE project_id = :projectId AND merge_request_id = :mergeRequestId AND status = 'OPEN'
-            """, nativeQuery = true)
+    @Query(
+            value = """
+                    UPDATE merge_request
+                    SET title = :title, url = :url, status = 'CLOSE'
+                    WHERE project_id = :projectId AND merge_request_id = :mergeRequestId AND status = 'OPEN'
+                    """,
+            nativeQuery = true
+    )
     int closeOpened(long projectId,
                     long mergeRequestId,
                     String title,

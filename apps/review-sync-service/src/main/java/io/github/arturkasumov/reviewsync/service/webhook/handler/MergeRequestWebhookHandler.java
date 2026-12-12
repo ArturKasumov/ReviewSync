@@ -27,7 +27,8 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
         switch (attributes.action()) {
             case OPEN, CLOSE -> applyStatus(payload.project().projectId(), attributes, payload.user());
             default -> {
-                // The board tracks open and close actions. Other actions intentionally leave it unchanged.
+                // The board tracks open and close actions. Other actions intentionally leave it
+                // unchanged.
             }
         }
     }
@@ -41,6 +42,8 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
                         attributes.url(),
                         user.name(),
                         user.avatarUrl(),
-                        attributes.action()));
+                        attributes.action()
+                )
+        );
     }
 }

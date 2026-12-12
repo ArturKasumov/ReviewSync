@@ -33,12 +33,15 @@ class GitLabWebhookPayloadReaderTest {
                 .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                 .disable(
                         DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
-                        DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+                        DeserializationFeature.ACCEPT_FLOAT_AS_INT
+                )
                 .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-                .withCoercionConfig(LogicalType.Textual, coercion -> coercion
-                        .setCoercion(CoercionInputShape.Integer, CoercionAction.Fail)
-                        .setCoercion(CoercionInputShape.Float, CoercionAction.Fail)
-                        .setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail))
+                .withCoercionConfig(
+                        LogicalType.Textual, coercion -> coercion
+                                .setCoercion(CoercionInputShape.Integer, CoercionAction.Fail)
+                                .setCoercion(CoercionInputShape.Float, CoercionAction.Fail)
+                                .setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail)
+                )
                 .build();
 
         sut = new GitLabWebhookPayloadReader(mapper);
@@ -51,11 +54,11 @@ class GitLabWebhookPayloadReaderTest {
         void shouldDeserializeValidPayload() {
             // Given
             byte[] body = toBytes("""
-                    {
-                        "id": 123,
-                        "title": "Add new feature"
-                    }
-                    """);
+                                  {
+                                      "id": 123,
+                                      "title": "Add new feature"
+                                  }
+                                  """);
 
             // When
             var payload = sut.readPayload(body, TestPayload.class);
@@ -70,12 +73,12 @@ class GitLabWebhookPayloadReaderTest {
         void shouldIgnoreUnknownFields() {
             // Given
             byte[] body = toBytes("""
-                    {
-                        "id": 123,
-                        "title": "Add new feature",
-                        "unknownField": "unknown value"
-                    }
-                    """);
+                                  {
+                                      "id": 123,
+                                      "title": "Add new feature",
+                                      "unknownField": "unknown value"
+                                  }
+                                  """);
 
             // When
             var payload = sut.readPayload(body, TestPayload.class);
@@ -108,29 +111,30 @@ class GitLabWebhookPayloadReaderTest {
     class MalformedPayload {
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                """
-                {
-                    "id": 123,
-                    "title":
-                """,
-                """
-                {
-                    "id": 123,
-                    "id": 456,
-                    "title": "Add new feature"
-                }
-                """,
-                """
-                {
-                    "id": 123,
-                    "title": "Add new feature"
-                }
-                {
-                    "id": 456
-                }
-                """
-        })
+        @ValueSource(
+                strings = {
+                        """
+                        {
+                            "id": 123,
+                            "title":
+                        """,
+                        """
+                        {
+                            "id": 123,
+                            "id": 456,
+                            "title": "Add new feature"
+                        }
+                        """,
+                        """
+                        {
+                            "id": 123,
+                            "title": "Add new feature"
+                        }
+                        {
+                            "id": 456
+                        }
+                        """
+                })
         void shouldRejectMalformedJson(String payload) {
             // Given
             byte[] body = toBytes(payload);
@@ -146,28 +150,29 @@ class GitLabWebhookPayloadReaderTest {
     class DeserializationFailure {
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                """
-                {
-                    "id": "invalid-id",
-                    "title": "Add new feature"
-                }
-                """,
-                """
-                [
-                    {
-                        "id": 123,
-                        "title": "Add new feature"
-                    }
-                ]
-                """,
-                """
-                {
-                    "id": 9223372036854775808,
-                    "title": "Add new feature"
-                }
-                """
-        })
+        @ValueSource(
+                strings = {
+                        """
+                        {
+                            "id": "invalid-id",
+                            "title": "Add new feature"
+                        }
+                        """,
+                        """
+                        [
+                            {
+                                "id": 123,
+                                "title": "Add new feature"
+                            }
+                        ]
+                        """,
+                        """
+                        {
+                            "id": 9223372036854775808,
+                            "title": "Add new feature"
+                        }
+                        """
+                })
         void shouldRejectPayloadThatCannotBeDeserialized(String payload) {
             // Given
             byte[] body = toBytes(payload);
@@ -182,10 +187,10 @@ class GitLabWebhookPayloadReaderTest {
         void shouldPropagateInvalidDefinitionException() {
             // Given
             byte[] body = toBytes("""
-                    {
-                        "id": 123
-                    }
-                    """);
+                                  {
+                                      "id": 123
+                                  }
+                                  """);
 
             // When / Then
             assertThatThrownBy(
@@ -198,7 +203,10 @@ class GitLabWebhookPayloadReaderTest {
         return body.getBytes(StandardCharsets.UTF_8);
     }
 
-    record TestPayload(long id, String title) {
+    record TestPayload(
+            long id,
+            String title
+    ) {
     }
 
     interface UnsupportedPayload {

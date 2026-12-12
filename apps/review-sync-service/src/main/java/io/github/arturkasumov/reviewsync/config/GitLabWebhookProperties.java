@@ -12,7 +12,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.Map;
 
 @ConfigurationProperties("review-sync.gitlab")
-public record GitLabWebhookProperties(Map<Long, String> signingTokens) {
+public record GitLabWebhookProperties(
+        Map<Long, String> signingTokens
+) {
 
     public GitLabWebhookProperties {
         if (MapUtils.isEmpty(signingTokens)) {
@@ -38,12 +40,12 @@ public record GitLabWebhookProperties(Map<Long, String> signingTokens) {
                         new TypeReference<>() {
                         }
                 );
-            } catch (JacksonException e) {
+            } catch (JacksonException exception) {
                 throw new IllegalArgumentException(
-                        "Invalid GitLab signing tokens configuration", e
+                        "Invalid GitLab signing tokens configuration",
+                        exception
                 );
             }
         }
     }
 }
-

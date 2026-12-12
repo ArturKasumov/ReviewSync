@@ -29,11 +29,9 @@ class MergeRequestWebhookHandlerTest {
     private static final long MERGE_REQUEST_ID = 12L;
 
     private static final String TITLE = "Add new feature";
-    private static final String URL =
-            "https://gitlab.example.com/team/project/-/merge_requests/12";
+    private static final String URL = "https://gitlab.example.com/team/project/-/merge_requests/12";
     private static final String AUTHOR_NAME = "John Doe";
-    private static final String AUTHOR_AVATAR_URL =
-            "https://gitlab.example.com/uploads/avatar.png";
+    private static final String AUTHOR_AVATAR_URL = "https://gitlab.example.com/uploads/avatar.png";
 
     @Mock
     private MergeRequestService mergeRequests;
@@ -71,16 +69,15 @@ class MergeRequestWebhookHandlerTest {
             // Given
             prepareSupportedPayload(action);
 
-            MergeRequestStatusChange expectedChange =
-                    new MergeRequestStatusChange(
-                            PROJECT_ID,
-                            MERGE_REQUEST_ID,
-                            TITLE,
-                            URL,
-                            AUTHOR_NAME,
-                            AUTHOR_AVATAR_URL,
-                            action
-                    );
+            MergeRequestStatusChange expectedChange = new MergeRequestStatusChange(
+                    PROJECT_ID,
+                    MERGE_REQUEST_ID,
+                    TITLE,
+                    URL,
+                    AUTHOR_NAME,
+                    AUTHOR_AVATAR_URL,
+                    action
+            );
 
             // When
             sut.handle(payload);
@@ -112,8 +109,7 @@ class MergeRequestWebhookHandlerTest {
             // Given
             prepareSupportedPayload(GitLabMergeRequestStatus.OPEN);
 
-            Exception exception =
-                    new IllegalStateException("Failed to apply status change");
+            Exception exception = new IllegalStateException("Failed to apply status change");
 
             doThrow(exception)
                     .when(mergeRequests)

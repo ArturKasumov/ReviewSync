@@ -40,18 +40,18 @@ class GitLabWebhookControllerTest {
     private static final long PROJECT_ID = 123L;
 
     private static final byte[] BODY = """
-            {
-                "object_kind": "merge_request",
-                "project": {
-                    "id": 123
-                },
-                "object_attributes": {
-                    "action": "open",
-                    "id": 1000,
-                    "title": "Add webhook support"
-                }
-            }
-            """.getBytes(StandardCharsets.UTF_8);
+                                       {
+                                           "object_kind": "merge_request",
+                                           "project": {
+                                               "id": 123
+                                           },
+                                           "object_attributes": {
+                                               "action": "open",
+                                               "id": 1000,
+                                               "title": "Add webhook support"
+                                           }
+                                       }
+                                       """.getBytes(StandardCharsets.UTF_8);
 
     @Autowired
     private MockMvc mockMvc;
@@ -90,11 +90,13 @@ class GitLabWebhookControllerTest {
     @Test
     void shouldRejectWebhookWhenRequestBodyIsMissing() throws Exception {
         // When / Then
-        mockMvc.perform(post(URL)
+        mockMvc.perform(
+                post(URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("webhook-id", DELIVERY_ID)
                         .header("webhook-timestamp", TIMESTAMP)
-                        .header("webhook-signature", SIGNATURE))
+                        .header("webhook-signature", SIGNATURE)
+        )
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(payloadReader, signatureVerifier, webhookService);
