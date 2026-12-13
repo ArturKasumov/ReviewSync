@@ -9,13 +9,15 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: apps/review-sync-service
+
 jobs:
-  test:
-    name: Run unit and component tests
+  formatting:
+    name: Code Formatting
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/review-sync-service
+
     steps:
       - uses: actions/checkout@v6
 
@@ -27,15 +29,14 @@ jobs:
           cache: maven
           cache-dependency-path: apps/review-sync-service/pom.xml
 
-      - name: Run tests
-        run: mvn -B -ntp test
+      - name: Check Java formatting
+        run: mvn -B -ntp spotless:check
 
-  build:
-    name: Verify executable JAR build
+  build-and-test:
+    name: Build and Test
+    needs: formatting
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/review-sync-service
+
     steps:
       - uses: actions/checkout@v6
 
@@ -47,5 +48,41 @@ jobs:
           cache: maven
           cache-dependency-path: apps/review-sync-service/pom.xml
 
-      - name: Build executable JAR
-        run: mvn -B -ntp -DskipTests package
+      - name: Run unit and component tests
+        id: unit-component-tests
+        run: mvn -B -ntp clean test '-Dtest=!CucumberTest'
+
+      - name: Run integration tests
+        if: ${{ !cancelled() && (steps.unit-component-tests.outcome == 'success' || steps.unit-component-tests.outcome == 'failure') }}
+        run: mvn -B -ntp test -Dtest=CucumberTest
+
+      - name: Build and verify
+        run: |
+          test -s target/jacoco.exec
+          mvn -B -ntp verify -DskipTests
+
+      - name: Generate HTML test report
+        if: ${{ !cancelled() }}
+        run: mvn -B -ntp surefire-report:report-only
+
+      - name: Upload test and coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-and-coverage-reports
+          retention-days: 1
+          path: |
+            apps/review-sync-service/target/surefire-reports/
+            apps/review-sync-service/target/cucumber-reports/
+            apps/review-sync-service/target/site/jacoco/
+
+  docker:
+    name: Docker Image Build
+    needs: [formatting, build-and-test]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: docker build -t review-sync-service:ci .
