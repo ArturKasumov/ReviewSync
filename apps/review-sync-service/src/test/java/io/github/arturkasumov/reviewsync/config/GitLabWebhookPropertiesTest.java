@@ -134,7 +134,8 @@ class GitLabWebhookPropertiesTest {
                         "{\"invalid\": \"whsec_test_project\"}",
                         "{\"9223372036854775808\": \"whsec_test_project\"}",
                         "{\"123\": {\"token\": \"whsec_test_project\"}}"
-                })
+                }
+        )
         void shouldRejectInvalidSigningTokensConfiguration(String source) {
             // When / Then
             assertThatThrownBy(() -> sut.convert(source))

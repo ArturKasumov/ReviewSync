@@ -83,7 +83,8 @@ class GitLabSignatureVerifierTest {
                         "test-signing-token",
                         "invalid_prefix_dGVzdA==",
                         "whsec_"
-                })
+                }
+        )
         void shouldRejectSigningTokenWithInvalidFormat(String token) {
             // Given
             when(properties.signingTokens()).thenReturn(
@@ -102,7 +103,8 @@ class GitLabSignatureVerifierTest {
                         "whsec_!!!",
                         "whsec_invalid-base64",
                         "whsec_===="
-                })
+                }
+        )
         void shouldRejectSigningTokenWithInvalidBase64(String token) {
             // Given
             when(properties.signingTokens()).thenReturn(
@@ -260,7 +262,8 @@ class GitLabSignatureVerifierTest {
                         "2026-12-09T08:00:00Z",
                         "9223372036854775808",
                         "12345678901234567890"
-                })
+                }
+        )
         void shouldRejectInvalidTimestamp(String timestamp) {
             // Given
             GitLabProject project = new GitLabProject(PROJECT_ID_1);

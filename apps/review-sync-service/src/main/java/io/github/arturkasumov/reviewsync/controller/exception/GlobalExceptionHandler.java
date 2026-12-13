@@ -25,12 +25,14 @@ public class GlobalExceptionHandler {
                 .body(new ReviewSyncApiError(code));
     }
 
-    @ExceptionHandler({
-            MissingServletRequestParameterException.class,
-            MethodArgumentTypeMismatchException.class,
-            ConstraintViolationException.class,
-            HttpMessageNotReadableException.class
-    })
+    @ExceptionHandler(
+        {
+                MissingServletRequestParameterException.class,
+                MethodArgumentTypeMismatchException.class,
+                ConstraintViolationException.class,
+                HttpMessageNotReadableException.class
+        }
+    )
     public ResponseEntity<ReviewSyncApiError> handleInvalidRequest() {
         ErrorCode code = ErrorCode.INVALID_REQUEST;
 

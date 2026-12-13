@@ -11,18 +11,20 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class GitLabMergeRequestStatusTest {
 
     @ParameterizedTest
-    @CsvSource({
-            "open, OPEN",
-            "close, CLOSE",
-            "reopen, REOPEN",
-            "update, UPDATE",
-            "merge, MERGE",
-            "approval, APPROVAL",
-            "approved, APPROVED",
-            "unapproval, UNAPPROVAL",
-            "unapproved, UNAPPROVED",
-            "unknown, UNKNOWN"
-    })
+    @CsvSource(
+        {
+                "open, OPEN",
+                "close, CLOSE",
+                "reopen, REOPEN",
+                "update, UPDATE",
+                "merge, MERGE",
+                "approval, APPROVAL",
+                "approved, APPROVED",
+                "unapproval, UNAPPROVAL",
+                "unapproved, UNAPPROVED",
+                "unknown, UNKNOWN"
+        }
+    )
     void shouldMapToEnum(String value, GitLabMergeRequestStatus expectedStatus) {
         // When
         GitLabMergeRequestStatus result = GitLabMergeRequestStatus.fromValue(value);
@@ -38,7 +40,8 @@ class GitLabMergeRequestStatusTest {
                     "deleted",
                     "created",
                     "123"
-            })
+            }
+    )
     void shouldReturnUnknownWhenValueIsNotRecognized(String value) {
         // When
         GitLabMergeRequestStatus result = GitLabMergeRequestStatus.fromValue(value);

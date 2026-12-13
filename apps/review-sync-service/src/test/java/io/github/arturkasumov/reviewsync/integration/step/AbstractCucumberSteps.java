@@ -28,7 +28,8 @@ public abstract class AbstractCucumberSteps {
     protected static String signWebhook(String signingToken,
                                         String deliveryId,
                                         String timestamp,
-                                        byte[] body) throws GeneralSecurityException {
+                                        byte[] body)
+            throws GeneralSecurityException {
         byte[] key = Base64.getDecoder().decode(signingToken.substring(SIGNING_TOKEN_PREFIX.length()));
         Mac mac = Mac.getInstance(HMAC_ALGORITHM);
         mac.init(new SecretKeySpec(key, HMAC_ALGORITHM));
