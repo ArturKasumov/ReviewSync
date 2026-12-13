@@ -41,7 +41,10 @@ public class MergeRequestSseService {
         return connection;
     }
 
-    @Scheduled(fixedDelay = 15, timeUnit = TimeUnit.SECONDS)
+    @Scheduled(
+            fixedDelay = 15,
+            timeUnit = TimeUnit.SECONDS
+    )
     public void sendHeartbeat() {
         connections.forEach(connection -> send(connection, SseEmitter.event().comment("heartbeat")));
     }

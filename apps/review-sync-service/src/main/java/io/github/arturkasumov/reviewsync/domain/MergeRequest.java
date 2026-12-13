@@ -19,19 +19,34 @@ public class MergeRequest {
     @EmbeddedId
     private MergeRequestId id;
 
-    @Column(nullable = false, columnDefinition = "text")
+    @Column(
+            nullable = false,
+            columnDefinition = "text"
+    )
     private String title;
 
-    @Column(nullable = false, columnDefinition = "text")
+    @Column(
+            nullable = false,
+            columnDefinition = "text"
+    )
     private String url;
 
-    @Column(name = "author_name", columnDefinition = "text")
+    @Column(
+            name = "author_name",
+            columnDefinition = "text"
+    )
     private String authorName;
 
-    @Column(name = "author_avatar_url", columnDefinition = "text")
+    @Column(
+            name = "author_avatar_url",
+            columnDefinition = "text"
+    )
     private String authorAvatarUrl;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
+    @Column(
+            nullable = false,
+            length = 16
+    )
     private GitLabMergeRequestStatus status;
 }

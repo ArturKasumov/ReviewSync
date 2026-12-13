@@ -134,7 +134,8 @@ class GitLabWebhookPayloadReaderTest {
                             "id": 456
                         }
                         """
-                })
+                }
+        )
         void shouldRejectMalformedJson(String payload) {
             // Given
             byte[] body = toBytes(payload);
@@ -172,7 +173,8 @@ class GitLabWebhookPayloadReaderTest {
                             "title": "Add new feature"
                         }
                         """
-                })
+                }
+        )
         void shouldRejectPayloadThatCannotBeDeserialized(String payload) {
             // Given
             byte[] body = toBytes(payload);

@@ -13,9 +13,15 @@ import java.io.Serializable;
 @EqualsAndHashCode
 public class MergeRequestId implements Serializable {
 
-    @Column(name = "project_id", nullable = false)
+    @Column(
+            name = "project_id",
+            nullable = false
+    )
     private long projectId;
 
-    @Column(name = "merge_request_id", nullable = false)
+    @Column(
+            name = "merge_request_id",
+            nullable = false
+    )
     private long mergeRequestId;
 }
