@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-comment-diff-context
+      author: arturk
+      changes:
+        - addColumn:
+            tableName: merge_request_comment
+            columns:
+              - column:
+                  name: file_path
+                  type: text
+              - column:
+                  name: old_line
+                  type: integer
+              - column:
+                  name: new_line
+                  type: integer
+              - column:
+                  name: diff
+                  type: text
+      rollback:
+        - dropColumn:
+            tableName: merge_request_comment
+            columns:
+              - column:
+                  name: file_path
+              - column:
+                  name: old_line
+              - column:
+                  name: new_line
+              - column:
+                  name: diff

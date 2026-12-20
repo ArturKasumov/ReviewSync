@@ -5,3 +5,9 @@ databaseChangeLog:
   - include:
       file: changes/002-add-merge-request-author.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/003-create-merge-request-comment-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/004-add-comment-diff-context.yaml
+      relativeToChangelogFile: true

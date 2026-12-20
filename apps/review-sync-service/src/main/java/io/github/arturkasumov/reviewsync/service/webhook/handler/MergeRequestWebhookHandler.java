@@ -3,6 +3,7 @@ package io.github.arturkasumov.reviewsync.service.webhook.handler;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestAttributes;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
+import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.MergeRequestStatusChange;
 import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
 import io.github.arturkasumov.reviewsync.service.MergeRequestService;
@@ -21,7 +22,8 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
     }
 
     @Override
-    public void handle(GitLabWebhookPayload payload) {
+    public void handle(GitLabWebhookPayload event) {
+        GitLabMergeRequestWebhookPayload payload = (GitLabMergeRequestWebhookPayload) event;
         GitLabMergeRequestAttributes attributes = payload.objectAttributes();
 
         switch (attributes.action()) {

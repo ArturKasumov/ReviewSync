@@ -21,6 +21,7 @@ public class MergeRequestSseService {
 
     private static final String READY_EVENT = "ready";
     private static final String MERGE_REQUEST_STATUS_CHANGED_EVENT = "merge_request_status_changed";
+    private static final String MERGE_REQUEST_COMMENTS_CHANGED_EVENT = "merge_request_comments_changed";
 
     private final SseProperties properties;
     private final Set<SseEmitter> connections = ConcurrentHashMap.newKeySet();
@@ -60,6 +61,15 @@ public class MergeRequestSseService {
                 connection -> send(
                         connection, SseEmitter.event()
                                 .name(MERGE_REQUEST_STATUS_CHANGED_EVENT).data("changed")
+                )
+        );
+    }
+
+    public void broadcastCommentsChange() {
+        connections.forEach(
+                connection -> send(
+                        connection,
+                        SseEmitter.event().name(MERGE_REQUEST_COMMENTS_CHANGED_EVENT).data("changed")
                 )
         );
     }

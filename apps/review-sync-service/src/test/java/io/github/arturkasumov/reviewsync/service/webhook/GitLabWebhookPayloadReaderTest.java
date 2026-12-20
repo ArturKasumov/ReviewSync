@@ -1,5 +1,7 @@
 package io.github.arturkasumov.reviewsync.service.webhook;
 
+import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload;
+import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
 import io.github.arturkasumov.reviewsync.exception.InvalidGitLabWebhookException;
 import io.github.arturkasumov.reviewsync.exception.MalformedGitLabWebhookException;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +47,47 @@ class GitLabWebhookPayloadReaderTest {
                 .build();
 
         sut = new GitLabWebhookPayloadReader(mapper);
+    }
+
+    @Test
+    void shouldReadNoteWebhook() {
+        // Given
+        byte[] body = toBytes("""
+                              {
+                                "object_kind": "note",
+                                "project": {
+                                  "id": 123
+                                },
+                                "user": {
+                                  "name": "Reviewer"
+                                },
+                                "object_attributes": {
+                                  "id": 100,
+                                  "noteable_type": "MergeRequest",
+                                  "action": "create",
+                                  "note": "Fix validation",
+                                  "author_id": 2,
+                                  "created_at": "2026-12-20T08:30:00Z",
+                                  "system": false
+                                },
+                                "merge_request": {
+                                  "iid": 42
+                                }
+                              }
+                              """);
+
+        // When
+        var event = sut.readPayload(body, GitLabWebhookPayload.class);
+
+        // Then
+        assertThat(event).isInstanceOfSatisfying(
+                GitLabNoteWebhookPayload.class,
+                note -> {
+                    assertThat(note.project().projectId()).isEqualTo(123L);
+                    assertThat(note.objectAttributes().id()).isEqualTo(100L);
+                    assertThat(note.mergeRequest().mergeRequestId()).isEqualTo(42L);
+                }
+        );
     }
 
     @Nested
