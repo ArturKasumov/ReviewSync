@@ -3,7 +3,7 @@ package io.github.arturkasumov.reviewsync.service.webhook.handler;
 import io.github.arturkasumov.reviewsync.dto.MergeRequestStatusChange;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestAttributes;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
-import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
+import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
 import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
 import io.github.arturkasumov.reviewsync.service.MergeRequestService;
@@ -43,7 +43,7 @@ class MergeRequestWebhookHandlerTest {
     private GitLabUser user;
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
-    private GitLabWebhookPayload payload;
+    private GitLabMergeRequestWebhookPayload payload;
 
     @InjectMocks
     private MergeRequestWebhookHandler sut;
