@@ -15,6 +15,7 @@ export function useMergeRequestEvents() {
       refresh()
     })
     source.addEventListener('merge_request_status_changed', refresh)
+    source.addEventListener('merge_request_comments_changed', refresh)
     source.onerror = () => setConnection('reconnecting')
 
     return () => source.close()
