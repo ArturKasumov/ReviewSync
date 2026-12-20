@@ -14,3 +14,16 @@ export interface MergeRequestPage {
   mergeRequests: MergeRequestItem[]
   hasNextPage: boolean
 }
+
+export interface MergeRequestComment {
+  noteId: number
+  discussionId: string | null
+  authorId: number
+  authorName: string
+  body: string
+  createdAt: string
+  filePath?: string | null
+  oldLine?: number | null
+  newLine?: number | null
+  diff?: string | null
+}

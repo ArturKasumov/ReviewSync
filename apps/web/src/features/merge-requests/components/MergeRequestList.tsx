@@ -34,7 +34,7 @@ export function MergeRequestList({ state, revision }: MergeRequestListProps) {
 
   return (
     <>
-      <MergeRequestTable items={response.mergeRequests} />
+      <MergeRequestTable items={response.mergeRequests} revision={revision} />
 
       {(page > 0 || response.hasNextPage) && (
         <nav className="pagination" aria-label="Страницы запросов">
