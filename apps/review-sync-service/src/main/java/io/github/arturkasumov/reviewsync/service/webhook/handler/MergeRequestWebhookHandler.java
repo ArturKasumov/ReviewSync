@@ -1,6 +1,5 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
-import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestAttributes;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
@@ -24,7 +23,7 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
     @Override
     public void handle(GitLabWebhookPayload event) {
         GitLabMergeRequestWebhookPayload payload = (GitLabMergeRequestWebhookPayload) event;
-        GitLabMergeRequestAttributes attributes = payload.objectAttributes();
+        GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes attributes = payload.objectAttributes();
 
         switch (attributes.action()) {
             case OPEN, CLOSE -> applyStatus(payload.project().projectId(), attributes, payload.user());
@@ -35,7 +34,9 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
         }
     }
 
-    private void applyStatus(long projectId, GitLabMergeRequestAttributes attributes, GitLabUser user) {
+    private void applyStatus(long projectId,
+                             GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes attributes,
+                             GitLabUser user) {
         mergeRequests.applyStatusChange(
                 new MergeRequestStatusChange(
                         projectId,

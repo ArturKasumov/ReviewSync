@@ -1,7 +1,6 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
 import io.github.arturkasumov.reviewsync.dto.MergeRequestStatusChange;
-import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestAttributes;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
@@ -37,7 +36,7 @@ class MergeRequestWebhookHandlerTest {
     private MergeRequestService mergeRequests;
 
     @Mock
-    private GitLabMergeRequestAttributes attributes;
+    private GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes attributes;
 
     @Mock
     private GitLabUser user;
