@@ -5,6 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 
 public record GitLabUser(
         @NotBlank String name,
-        @NotBlank @JsonProperty("avatar_url") String avatarUrl
+        @JsonProperty("avatar_url") String avatarUrl
 ) {
 }

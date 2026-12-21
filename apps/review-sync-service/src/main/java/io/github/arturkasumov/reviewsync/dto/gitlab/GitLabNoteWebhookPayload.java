@@ -13,7 +13,7 @@ public record GitLabNoteWebhookPayload(
         @NotNull @Valid GitLabProject project,
         @NotNull @Valid GitLabUser user,
         @NotNull @Valid @JsonProperty("object_attributes") NoteAttributes objectAttributes,
-        @Valid @JsonProperty("merge_request") MergeRequestReference mergeRequest
+        @NotNull @Valid @JsonProperty("merge_request") MergeRequestReference mergeRequest
 ) implements GitLabWebhookPayload {
 
     public record NoteAttributes(

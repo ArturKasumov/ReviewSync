@@ -30,7 +30,7 @@ class GitLabWebhookPayloadReaderTest {
 
     @BeforeEach
     void setUp() {
-        var mapper = JsonMapper.builder()
+        JsonMapper mapper = JsonMapper.builder()
                 .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                 .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                 .disable(
@@ -77,7 +77,7 @@ class GitLabWebhookPayloadReaderTest {
                               """);
 
         // When
-        var event = sut.readPayload(body, GitLabWebhookPayload.class);
+        GitLabWebhookPayload event = sut.readPayload(body, GitLabWebhookPayload.class);
 
         // Then
         assertThat(event).isInstanceOfSatisfying(
@@ -104,7 +104,7 @@ class GitLabWebhookPayloadReaderTest {
                                   """);
 
             // When
-            var payload = sut.readPayload(body, TestPayload.class);
+            TestPayload payload = sut.readPayload(body, TestPayload.class);
 
             // Then
             assertThat(payload).isEqualTo(
@@ -124,7 +124,7 @@ class GitLabWebhookPayloadReaderTest {
                                   """);
 
             // When
-            var payload = sut.readPayload(body, TestPayload.class);
+            TestPayload payload = sut.readPayload(body, TestPayload.class);
 
             // Then
             assertThat(payload).isEqualTo(
