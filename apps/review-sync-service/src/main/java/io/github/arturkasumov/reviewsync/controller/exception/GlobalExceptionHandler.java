@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ReviewSyncApiError> handleUnexpectedException(Exception exception) {
-        log.error("Failed to handle HTTP request", exception);
+        log.error("Failure during processing: ", exception);
 
         ErrorCode code = ErrorCode.INTERNAL_ERROR;
 

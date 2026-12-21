@@ -3,8 +3,8 @@ package io.github.arturkasumov.reviewsync.dto;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
 
 public record MergeRequestStatusChange(
-        long projectId,
-        long mergeRequestId,
+        Long projectId,
+        Long mergeRequestId,
         String title,
         String url,
         String authorName,

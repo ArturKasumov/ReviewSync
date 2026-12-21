@@ -4,6 +4,6 @@ import java.util.List;
 
 public record MergeRequestPageResponse(
         List<MergeRequestResponse> mergeRequests,
-        boolean hasNextPage
+        Boolean hasNextPage
 ) {
 }

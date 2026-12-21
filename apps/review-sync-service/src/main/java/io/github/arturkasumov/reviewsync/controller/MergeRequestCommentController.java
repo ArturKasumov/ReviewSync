@@ -5,6 +5,7 @@ import io.github.arturkasumov.reviewsync.dto.response.MergeRequestCommentRespons
 import io.github.arturkasumov.reviewsync.service.MergeRequestCommentService;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,7 +17,10 @@ public class MergeRequestCommentController {
 
     private final MergeRequestCommentService mergeRequestCommentService;
 
-    @GetMapping("/{projectId}/{mergeRequestId}/comments")
+    @GetMapping(
+            path = "/{projectId}/{mergeRequestId}/comments"
+    )
+    @ResponseStatus(HttpStatus.OK)
     public List<MergeRequestCommentResponse> getMergeRequestComments(
                                                                      @PathVariable @Positive long projectId,
                                                                      @PathVariable @Positive long mergeRequestId) {

@@ -8,10 +8,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(value = "/api/v1")
@@ -23,6 +21,7 @@ public class MergeRequestController {
     @GetMapping(
             path = "/merge-requests"
     )
+    @ResponseStatus(HttpStatus.OK)
     public MergeRequestPageResponse getMergeRequestService(@RequestParam GitLabMergeRequestStatus status,
                                                            @RequestParam(defaultValue = "0") @PositiveOrZero int page,
                                                            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
