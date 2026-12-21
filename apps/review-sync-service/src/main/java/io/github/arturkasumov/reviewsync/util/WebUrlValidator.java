@@ -8,6 +8,9 @@ import java.net.URISyntaxException;
 @UtilityClass
 public final class WebUrlValidator {
 
+    private static final String HTTP = "http";
+    private static final String HTTPS = "https";
+
     public static boolean isValidUrl(String url) {
         if (url == null) {
             return false;
@@ -15,7 +18,7 @@ public final class WebUrlValidator {
         try {
             URI uri = new URI(url);
             return uri.getHost() != null
-                    && ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()));
+                    && (HTTPS.equalsIgnoreCase(uri.getScheme()) || HTTP.equalsIgnoreCase(uri.getScheme()));
         } catch (URISyntaxException e) {
             return false;
         }
