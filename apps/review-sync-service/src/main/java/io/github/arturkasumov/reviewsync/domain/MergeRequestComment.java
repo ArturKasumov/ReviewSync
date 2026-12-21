@@ -1,7 +1,9 @@
 package io.github.arturkasumov.reviewsync.domain;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
@@ -13,39 +15,64 @@ import java.time.Instant;
 public class MergeRequestComment {
 
     @Id
+    @Column(
+            name = "note_id"
+    )
     private Long noteId;
 
     @Embedded
     private MergeRequestId mergeRequestId;
 
-    @Column
+    @Column(
+            name = "discussion_id"
+    )
     private String discussionId;
 
-    @Column(nullable = false)
+    @Column(
+            name = "author_id",
+            nullable = false
+    )
     private long authorId;
 
     @Column(
+            name = "author_name",
             nullable = false,
             columnDefinition = "text"
     )
     private String authorName;
 
     @Column(
+            name = "body",
             nullable = false,
             columnDefinition = "text"
     )
     private String body;
 
-    @Column(nullable = false)
+    @Column(
+            name = "created_at",
+            nullable = false
+    )
     private Instant createdAt;
 
-    @Column(columnDefinition = "text")
+    @Column(
+            name = "file_path",
+            columnDefinition = "text"
+    )
     private String filePath;
 
+    @Column(
+            name = "old_line"
+    )
     private Integer oldLine;
 
+    @Column(
+            name = "new_line"
+    )
     private Integer newLine;
 
-    @Column(columnDefinition = "text")
+    @Column(
+            name = "diff",
+            columnDefinition = "text"
+    )
     private String diff;
 }
