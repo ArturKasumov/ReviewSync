@@ -4,45 +4,59 @@ import io.github.arturkasumov.reviewsync.domain.MergeRequestComment;
 import io.github.arturkasumov.reviewsync.domain.MergeRequestId;
 import io.github.arturkasumov.reviewsync.dto.event.MergeRequestCommentsChangedEvent;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestCommentResponse;
+import io.github.arturkasumov.reviewsync.mapper.MergeRequestCommentMapper;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestCommentRepository;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class MergeRequestCommentServiceTest {
 
     private final MergeRequestId id = new MergeRequestId(123, 42);
 
-    private final MergeRequestCommentRepository mergeRequestCommentRepository = mock(MergeRequestCommentRepository.class);
+    @Mock
+    private MergeRequestCommentRepository mergeRequestCommentRepository;
 
-    private final MergeRequestRepository mergeRequestRepository = mock(MergeRequestRepository.class);
+    @Mock
+    private MergeRequestRepository mergeRequestRepository;
 
-    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
-    private final MergeRequestCommentService sut = new MergeRequestCommentService(
-            mergeRequestCommentRepository,
-            mergeRequestRepository,
-            eventPublisher
-    );
+    private MergeRequestCommentService sut;
+
+    @BeforeEach
+    void setUp() {
+        sut = new MergeRequestCommentService(
+                mergeRequestCommentRepository,
+                mergeRequestRepository,
+                eventPublisher,
+                new MergeRequestCommentMapper()
+        );
+    }
 
     @Test
     void shouldPublishEventWhenCommentIsInserted() {
         // Given
-        var comment = createComment();
+        MergeRequestComment comment = createMergeRequestComment();
         when(mergeRequestRepository.existsById(id)).thenReturn(true);
         when(mergeRequestCommentRepository.insertComment(comment)).thenReturn(1);
 
         // When
-        sut.createComment(comment);
+        sut.createMergeRequestComment(comment);
 
         // Then
         verify(mergeRequestCommentRepository).insertComment(comment);
@@ -52,12 +66,12 @@ class MergeRequestCommentServiceTest {
     @Test
     void shouldNotPublishEventWhenCommentIsNotInserted() {
         // Given
-        var comment = createComment();
+        MergeRequestComment comment = createMergeRequestComment();
         when(mergeRequestRepository.existsById(id)).thenReturn(true);
         when(mergeRequestCommentRepository.insertComment(comment)).thenReturn(0);
 
         // When
-        sut.createComment(comment);
+        sut.createMergeRequestComment(comment);
 
         // Then
         verify(mergeRequestCommentRepository).insertComment(comment);
@@ -67,11 +81,11 @@ class MergeRequestCommentServiceTest {
     @Test
     void shouldIgnoreUnknownMergeRequest() {
         // Given
-        var comment = createComment();
+        MergeRequestComment comment = createMergeRequestComment();
         when(mergeRequestRepository.existsById(id)).thenReturn(false);
 
         // When
-        sut.createComment(comment);
+        sut.createMergeRequestComment(comment);
 
         // Then
         verifyNoInteractions(mergeRequestCommentRepository, eventPublisher);
@@ -80,7 +94,7 @@ class MergeRequestCommentServiceTest {
     @Test
     void shouldReturnStoredCommentsForRequestedMergeRequest() {
         // Given
-        var comment = createComment();
+        MergeRequestComment comment = createMergeRequestComment();
         when(
                 mergeRequestCommentRepository
                         .findByMergeRequestIdOrderByCreatedAtAscNoteIdAsc(id)
@@ -88,7 +102,7 @@ class MergeRequestCommentServiceTest {
                 .thenReturn(List.of(comment));
 
         // When
-        var result = sut.getMergeRequestComments(id);
+        List<MergeRequestCommentResponse> result = sut.getMergeRequestComments(id);
 
         // Then
         assertThat(result).containsExactly(
@@ -117,13 +131,13 @@ class MergeRequestCommentServiceTest {
                 .thenReturn(List.of());
 
         // When
-        var result = sut.getMergeRequestComments(id);
+        List<MergeRequestCommentResponse> result = sut.getMergeRequestComments(id);
 
         // Then
         assertThat(result).isEmpty();
     }
 
-    private MergeRequestComment createComment() {
+    private MergeRequestComment createMergeRequestComment() {
         return new MergeRequestComment(
                 1L,
                 id,

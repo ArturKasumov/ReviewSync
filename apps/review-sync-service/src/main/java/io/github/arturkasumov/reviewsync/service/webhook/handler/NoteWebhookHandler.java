@@ -1,10 +1,10 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload;
+import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload.NoteAttributes;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
 import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
-import io.github.arturkasumov.reviewsync.exception.InvalidGitLabWebhookException;
-import io.github.arturkasumov.reviewsync.mapper.GitLabNoteMapper;
+import io.github.arturkasumov.reviewsync.mapper.MergeRequestCommentMapper;
 import io.github.arturkasumov.reviewsync.service.MergeRequestCommentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -13,8 +13,11 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class NoteWebhookHandler implements GitLabWebhookHandler {
 
+    private static final String MERGE_REQUEST_NOTEABLE_TYPE = "MergeRequest";
+    private static final String CREATE_ACTION = "create";
+
     private final MergeRequestCommentService mergeRequestCommentService;
-    private final GitLabNoteMapper gitLabNoteMapper;
+    private final MergeRequestCommentMapper mergeRequestCommentMapper;
 
     @Override
     public String objectKind() {
@@ -24,19 +27,29 @@ public class NoteWebhookHandler implements GitLabWebhookHandler {
     @Override
     public void handle(GitLabWebhookPayload event) {
         GitLabNoteWebhookPayload payload = (GitLabNoteWebhookPayload) event;
-        if (!isNewMergeRequestComment(payload.objectAttributes())) {
+
+        if (!isSupportedComment(payload.objectAttributes())) {
             return;
         }
-        if (payload.mergeRequest() == null) {
-            throw new InvalidGitLabWebhookException();
-        }
 
-        mergeRequestCommentService.createComment(gitLabNoteMapper.toMergeRequestComment(payload));
+        mergeRequestCommentService.createMergeRequestComment(mergeRequestCommentMapper.toMergeRequestComment(payload));
     }
 
-    private boolean isNewMergeRequestComment(GitLabNoteWebhookPayload.NoteAttributes note) {
-        return "MergeRequest".equals(note.noteableType())
-                && "create".equals(note.action())
-                && !Boolean.TRUE.equals(note.system());
+    private boolean isSupportedComment(NoteAttributes note) {
+        return isMergeRequestComment(note)
+                && isCreateAction(note)
+                && !isSystemNote(note);
+    }
+
+    private boolean isMergeRequestComment(NoteAttributes note) {
+        return MERGE_REQUEST_NOTEABLE_TYPE.equals(note.noteableType());
+    }
+
+    private boolean isCreateAction(NoteAttributes note) {
+        return CREATE_ACTION.equals(note.action());
+    }
+
+    private boolean isSystemNote(NoteAttributes note) {
+        return Boolean.TRUE.equals(note.system());
     }
 }

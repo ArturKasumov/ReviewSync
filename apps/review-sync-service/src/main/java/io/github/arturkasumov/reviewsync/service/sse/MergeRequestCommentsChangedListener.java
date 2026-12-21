@@ -15,7 +15,7 @@ public class MergeRequestCommentsChangedListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onCommentsChanged(MergeRequestCommentsChangedEvent event) {
+    public void onCommentsChanged(MergeRequestCommentsChangedEvent ignoredEvent) {
         events.broadcastCommentsChange();
     }
 }
