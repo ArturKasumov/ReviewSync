@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
-import type { MergeRequestState } from '../types'
+import type { MergeRequestState } from '@/entities/merge-request'
 import { MergeRequestList } from './MergeRequestList'
-import './MergeRequestBoard.css'
+import styles from './MergeRequestBoard.module.css'
 
 const tabs = [
   { state: 'OPEN', label: 'Открытые' },
@@ -25,10 +25,10 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
   }
 
   return (
-    <main className="board page-width" aria-labelledby="board-heading">
+    <main className={`${styles['board']} page-width`} aria-labelledby="board-heading">
       <h1 id="board-heading">Доска ревью</h1>
-      <div className="board-card">
-        <div className="tabs" role="tablist" aria-label="Статус запроса">
+      <div className={styles['board-card']}>
+        <div className={styles['tabs']} role="tablist" aria-label="Статус запроса">
           {tabs.map((tab) => (
             <button
               key={tab.state}
@@ -42,7 +42,7 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
               onClick={() => setState(tab.state)}
               onKeyDown={(event) => moveTabFocus(event, tab.state)}
             >
-              <span className="tab-status-icon" aria-hidden="true" />
+              <span className={styles['tab-status-icon']} aria-hidden="true" />
               {tab.label}
             </button>
           ))}

@@ -22,20 +22,3 @@
   font-size: .88rem;
   color: var(--muted);
 }
-
-.secondary-button {
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--accent);
-  background: #fff;
-  cursor: pointer;
-}
-
-.secondary-button:hover:not(:disabled) { background: #edf1fc; }
-
-.secondary-button:disabled {
-  color: var(--muted);
-  opacity: .65;
-  cursor: default;
-}

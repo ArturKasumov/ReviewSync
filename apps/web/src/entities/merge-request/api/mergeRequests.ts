@@ -1,4 +1,4 @@
-import type { MergeRequestComment, MergeRequestPage, MergeRequestState } from '../types'
+import type { MergeRequestComment, MergeRequestPage, MergeRequestState } from '../model/types'
 
 export async function fetchMergeRequests(state: MergeRequestState, page: number, size: number, signal: AbortSignal) {
   const query = new URLSearchParams({ status: state, page: String(page), size: String(size) })

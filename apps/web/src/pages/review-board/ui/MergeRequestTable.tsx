@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { MergeRequestItem } from '../types'
+import type { MergeRequestItem } from '@/entities/merge-request'
 import { MergeRequestComments } from './MergeRequestComments'
-import './MergeRequestTable.css'
+import styles from './MergeRequestTable.module.css'
 
 interface MergeRequestTableProps {
   items: MergeRequestItem[]
@@ -10,8 +10,8 @@ interface MergeRequestTableProps {
 
 export function MergeRequestTable({ items, revision }: MergeRequestTableProps) {
   return (
-    <div className="merge-requests-scroll">
-      <table className="merge-requests">
+    <div className={styles['merge-requests-scroll']}>
+      <table className={styles['merge-requests']}>
         <thead>
           <tr>
             <th scope="col">Номер</th>
@@ -36,14 +36,14 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
 
   return (
     <>
-      <tr className={expanded ? 'merge-request-row-expanded' : undefined}>
-        <td><span className="merge-request-number">!{item.mergeRequestId}</span></td>
+      <tr className={expanded ? styles['merge-request-row-expanded'] : undefined}>
+        <td><span className={styles['merge-request-number']}>!{item.mergeRequestId}</span></td>
         <td>
-          <div className="merge-request-author">
+          <div className={styles['merge-request-author']}>
             {item.authorAvatarUrl && (
               <img
                 key={item.authorAvatarUrl}
-                className="merge-request-avatar"
+                className={styles['merge-request-avatar']}
                 src={item.authorAvatarUrl}
                 alt=""
                 width={24}
@@ -56,21 +56,21 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
             <span>{item.authorName ?? 'Не указан'}</span>
           </div>
         </td>
-        <td className="merge-request-title">
+        <td className={styles['merge-request-title']}>
           {item.title}
-          <div className="merge-request-meta">
-            <small className="merge-request-project">Проект {item.projectId}</small>
+          <div className={styles['merge-request-meta']}>
+            <small className={styles['merge-request-project']}>Проект {item.projectId}</small>
             <button
               type="button"
-              className="comment-toggle"
+              className={styles['comment-toggle']}
               aria-expanded={expanded}
               aria-controls={expanded ? commentsId : undefined}
               aria-label={`Комментарии к MR !${item.mergeRequestId}, проект ${item.projectId}`}
               onClick={() => setExpanded((previous) => !previous)}
             >
-              <span className="comment-toggle-icon" aria-hidden="true" />
+              <span className={styles['comment-toggle-icon']} aria-hidden="true" />
               Комментарии
-              <span className="comment-toggle-chevron" aria-hidden="true" />
+              <span className={styles['comment-toggle-chevron']} aria-hidden="true" />
             </button>
           </div>
         </td>
@@ -82,7 +82,7 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
         </td>
       </tr>
       {expanded && (
-        <tr className="merge-request-comments-row" id={commentsId}>
+        <tr className={styles['merge-request-comments-row']} id={commentsId}>
           <td colSpan={4}>
             <MergeRequestComments
               projectId={item.projectId}

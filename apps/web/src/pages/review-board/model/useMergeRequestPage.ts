@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchMergeRequests } from '../api/mergeRequests'
-import type { MergeRequestPage, MergeRequestState } from '../types'
+import { fetchMergeRequests, type MergeRequestPage, type MergeRequestState } from '@/entities/merge-request'
 
 const PAGE_SIZE = 25
 
