@@ -1,7 +1,6 @@
 # Local AI assistant instructions and configuration
 AGENTS.md
 AGENTS.override.md
-.agents/
 .codex/
 
 # IntelliJ IDEA
