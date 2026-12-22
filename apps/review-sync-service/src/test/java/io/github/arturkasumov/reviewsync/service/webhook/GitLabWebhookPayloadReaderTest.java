@@ -59,6 +59,7 @@ class GitLabWebhookPayloadReaderTest {
                                   "id": 123
                                 },
                                 "user": {
+                                  "id": 2,
                                   "name": "Reviewer"
                                 },
                                 "object_attributes": {
@@ -67,10 +68,12 @@ class GitLabWebhookPayloadReaderTest {
                                   "action": "create",
                                   "note": "Fix validation",
                                   "author_id": 2,
+                                  "discussion_id": "discussion-123",
                                   "created_at": "2026-12-20T08:30:00Z",
                                   "system": false
                                 },
                                 "merge_request": {
+                                  "id": 9042,
                                   "iid": 42
                                 }
                               }
@@ -84,8 +87,11 @@ class GitLabWebhookPayloadReaderTest {
                 GitLabNoteWebhookPayload.class,
                 note -> {
                     assertThat(note.project().projectId()).isEqualTo(123L);
+                    assertThat(note.user().id()).isEqualTo(2L);
                     assertThat(note.objectAttributes().id()).isEqualTo(100L);
-                    assertThat(note.mergeRequest().mergeRequestId()).isEqualTo(42L);
+                    assertThat(note.objectAttributes().discussionId()).isEqualTo("discussion-123");
+                    assertThat(note.mergeRequest().id()).isEqualTo(9042L);
+                    assertThat(note.mergeRequest().mergeRequestNumber()).isEqualTo(42L);
                 }
         );
     }

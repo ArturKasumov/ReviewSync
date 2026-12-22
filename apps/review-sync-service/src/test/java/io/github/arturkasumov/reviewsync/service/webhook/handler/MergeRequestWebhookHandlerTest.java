@@ -1,6 +1,7 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
-import io.github.arturkasumov.reviewsync.dto.MergeRequestStatusChange;
+import io.github.arturkasumov.reviewsync.dto.AuthorData;
+import io.github.arturkasumov.reviewsync.dto.OpenMergeRequestData;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
@@ -12,7 +13,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Answers;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
+import io.github.arturkasumov.reviewsync.mapper.MergeRequestMapper;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -25,7 +27,7 @@ import static org.mockito.Mockito.*;
 class MergeRequestWebhookHandlerTest {
 
     private static final long PROJECT_ID = 1L;
-    private static final long MERGE_REQUEST_ID = 12L;
+    private static final long MERGE_REQUEST_NUMBER = 12L;
 
     private static final String TITLE = "Add new feature";
     private static final String URL = "https://gitlab.example.com/team/project/-/merge_requests/12";
@@ -44,8 +46,12 @@ class MergeRequestWebhookHandlerTest {
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private GitLabMergeRequestWebhookPayload payload;
 
-    @InjectMocks
     private MergeRequestWebhookHandler sut;
+
+    @BeforeEach
+    void setUp() {
+        sut = new MergeRequestWebhookHandler(mergeRequests, new MergeRequestMapper());
+    }
 
     @Test
     void shouldReturnMergeRequestObjectKind() {
@@ -59,30 +65,40 @@ class MergeRequestWebhookHandlerTest {
     @Nested
     class Handle {
 
-        @ParameterizedTest
-        @EnumSource(
-                value = GitLabMergeRequestStatus.class,
-                names = {"OPEN", "CLOSE"}
-        )
-        void shouldApplyStatusChangeWhenActionIsSupported(GitLabMergeRequestStatus action) {
+        @Test
+        void shouldCloseMergeRequestUsingOnlyItsId() {
             // Given
-            prepareSupportedPayload(action);
+            when(payload.objectAttributes()).thenReturn(attributes);
+            when(attributes.action()).thenReturn(GitLabMergeRequestStatus.CLOSE);
+            when(attributes.id()).thenReturn(9012L);
 
-            MergeRequestStatusChange expectedChange = new MergeRequestStatusChange(
-                    PROJECT_ID,
-                    MERGE_REQUEST_ID,
+            // When
+            sut.handle(payload);
+
+            // Then
+            verify(mergeRequests).closeMergeRequest(9012L);
+            verifyNoMoreInteractions(mergeRequests);
+        }
+
+        @Test
+        void shouldOpenMergeRequestWithWebhookData() {
+            // Given
+            prepareOpenPayload();
+
+            OpenMergeRequestData expectedData = new OpenMergeRequestData(
+                    9012L,
+                    MERGE_REQUEST_NUMBER,
                     TITLE,
                     URL,
-                    AUTHOR_NAME,
-                    AUTHOR_AVATAR_URL,
-                    action
+                    new OpenMergeRequestData.ProjectData(PROJECT_ID, "Demo", URL),
+                    new AuthorData(55L, AUTHOR_NAME, AUTHOR_AVATAR_URL)
             );
 
             // When
             sut.handle(payload);
 
             // Then
-            verify(mergeRequests).applyStatusChange(expectedChange);
+            verify(mergeRequests).openMergeRequest(expectedData);
         }
 
         @ParameterizedTest
@@ -104,15 +120,15 @@ class MergeRequestWebhookHandlerTest {
         }
 
         @Test
-        void shouldPropagateExceptionWhenStatusChangeFails() {
+        void shouldPropagateExceptionWhenOpeningFails() {
             // Given
-            prepareSupportedPayload(GitLabMergeRequestStatus.OPEN);
+            prepareOpenPayload();
 
             Exception exception = new IllegalStateException("Failed to apply status change");
 
             doThrow(exception)
                     .when(mergeRequests)
-                    .applyStatusChange(any(MergeRequestStatusChange.class));
+                    .openMergeRequest(any(OpenMergeRequestData.class));
 
             // When / Then
             assertThatThrownBy(() -> sut.handle(payload))
@@ -120,13 +136,17 @@ class MergeRequestWebhookHandlerTest {
         }
     }
 
-    private void prepareSupportedPayload(GitLabMergeRequestStatus action) {
+    private void prepareOpenPayload() {
         when(payload.objectAttributes()).thenReturn(attributes);
         when(payload.project().projectId()).thenReturn(PROJECT_ID);
+        when(payload.project().name()).thenReturn("Demo");
+        when(payload.project().url()).thenReturn(URL);
+        when(user.id()).thenReturn(55L);
         when(payload.user()).thenReturn(user);
 
-        when(attributes.action()).thenReturn(action);
-        when(attributes.mergeRequestId()).thenReturn(MERGE_REQUEST_ID);
+        when(attributes.action()).thenReturn(GitLabMergeRequestStatus.OPEN);
+        when(attributes.id()).thenReturn(9012L);
+        when(attributes.mergeRequestNumber()).thenReturn(MERGE_REQUEST_NUMBER);
         when(attributes.title()).thenReturn(TITLE);
         when(attributes.url()).thenReturn(URL);
 

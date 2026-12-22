@@ -11,6 +11,15 @@ public class DatabaseHooks {
 
     @Before
     public void cleanDatabase() {
-        jdbcTemplate.execute("TRUNCATE TABLE merge_request_comment, merge_request");
+        jdbcTemplate.execute("""
+                             TRUNCATE TABLE
+                                 merge_request_comment,
+                                 merge_request_discussion,
+                                 merge_request_reviewer,
+                                 merge_request,
+                                 gitlab_user,
+                                 project
+                             RESTART IDENTITY
+                             """);
     }
 }

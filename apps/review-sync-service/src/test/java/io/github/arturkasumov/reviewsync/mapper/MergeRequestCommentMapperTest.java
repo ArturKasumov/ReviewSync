@@ -1,7 +1,7 @@
 package io.github.arturkasumov.reviewsync.mapper;
 
-import io.github.arturkasumov.reviewsync.domain.MergeRequestComment;
-import io.github.arturkasumov.reviewsync.domain.MergeRequestId;
+import io.github.arturkasumov.reviewsync.domain.*;
+import io.github.arturkasumov.reviewsync.dto.CreateMergeRequestCommentData;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload.Diff;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload.Position;
@@ -37,8 +37,8 @@ class MergeRequestCommentMapperTest {
 
         GitLabNoteWebhookPayload payload = new GitLabNoteWebhookPayload(
                 GitLabWebhookObjectKind.NOTE.getValue(),
-                new GitLabProject(10L),
-                new GitLabUser("John Smith", null),
+                new GitLabProject(10L, "ReviewSync", "https://gitlab.example.com/team/review-sync"),
+                new GitLabUser(327L, "John Smith", null),
                 new GitLabNoteWebhookPayload.NoteAttributes(
                         50L,
                         "MergeRequest",
@@ -53,48 +53,53 @@ class MergeRequestCommentMapperTest {
                         null,
                         diff
                 ),
-                new GitLabNoteWebhookPayload.MergeRequestReference(87L)
+                new GitLabNoteWebhookPayload.MergeRequestReference(9087L, 87L)
         );
 
         // When
-        MergeRequestComment comment = mapper.toMergeRequestComment(payload);
+        CreateMergeRequestCommentData comment = mapper.toCreateMergeRequestCommentData(payload);
 
         // Then
-        assertThat(comment.getNoteId()).isEqualTo(50L);
-        assertThat(comment.getMergeRequestId()).isEqualTo(new MergeRequestId(10L, 87L));
-        assertThat(comment.getDiscussionId()).isEqualTo("c3d97fd471f210a5dc8b97a409e3bea95ee06c14");
-        assertThat(comment.getAuthorId()).isEqualTo(327L);
-        assertThat(comment.getAuthorName()).isEqualTo("John Smith");
-        assertThat(comment.getBody()).isEqualTo("Please add a unit test for this validation.");
-        assertThat(comment.getCreatedAt()).isEqualTo(Instant.parse("2026-12-18T14:32:15Z"));
-        assertThat(comment.getFilePath()).isEqualTo("src/main/java/service/UserValidationService.java");
-        assertThat(comment.getOldLine()).isNull();
-        assertThat(comment.getNewLine()).isEqualTo(42);
-        assertThat(comment.getDiff()).isEqualTo(diff.diff());
+        assertThat(comment.id()).isEqualTo(50L);
+        assertThat(comment.mergeRequest().id()).isEqualTo(9087L);
+        assertThat(comment.mergeRequest().projectId()).isEqualTo(10L);
+        assertThat(comment.mergeRequest().mergeRequestNumber()).isEqualTo(87L);
+        assertThat(comment.discussionId()).isEqualTo("c3d97fd471f210a5dc8b97a409e3bea95ee06c14");
+        assertThat(comment.author().id()).isEqualTo(327L);
+        assertThat(comment.author().name()).isEqualTo("John Smith");
+        assertThat(comment.body()).isEqualTo("Please add a unit test for this validation.");
+        assertThat(comment.createdAt()).isEqualTo(Instant.parse("2026-12-18T14:32:15Z"));
+        assertThat(comment.diff().filePath()).isEqualTo("src/main/java/service/UserValidationService.java");
+        assertThat(comment.diff().oldLine()).isNull();
+        assertThat(comment.diff().newLine()).isEqualTo(42);
+        assertThat(comment.diff().text()).isEqualTo(diff.diff());
     }
 
     @Test
     void shouldMapMergeRequestCommentToResponse() {
         // Given
-        MergeRequestComment comment = new MergeRequestComment(
+        MergeRequestEntity request = new MergeRequestEntity();
+        request.setId(9087L);
+        request.setProjectId(1542L);
+        request.setMergeRequestNumber(87L);
+        MergeRequestCommentEntity comment = new MergeRequestCommentEntity(
                 84521L,
-                new MergeRequestId(1542L, 87L),
-                "c3d97fd471f210a5dc8b97a409e3bea95ee06c14",
-                327L,
-                "John Smith",
+                new MergeRequestDiscussionEntity(null, request, "c3d97fd471f210a5dc8b97a409e3bea95ee06c14"),
+                new GitLabUserEntity(327L, "John Smith", null, true),
                 "Please add a unit test for this validation.",
                 Instant.parse("2026-12-18T14:32:15Z"),
                 "src/main/java/service/UserService.java",
                 35,
                 38,
-                "@@ -35,1 +38,1 @@\n     Objects.requireNonNull(user);"
+                "@@ -35,1 +38,1 @@\n     Objects.requireNonNull(user);",
+                false
         );
 
         // When
         MergeRequestCommentResponse response = mapper.toMergeRequestCommentResponse(comment);
 
         // Then
-        assertThat(response.noteId()).isEqualTo(comment.getNoteId());
+        assertThat(response.noteId()).isEqualTo(comment.getId());
         assertThat(response.discussionId()).isEqualTo(comment.getDiscussionId());
         assertThat(response.authorId()).isEqualTo(comment.getAuthorId());
         assertThat(response.authorName()).isEqualTo(comment.getAuthorName());

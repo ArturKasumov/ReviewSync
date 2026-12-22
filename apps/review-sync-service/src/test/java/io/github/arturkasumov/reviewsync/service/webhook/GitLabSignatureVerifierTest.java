@@ -152,7 +152,7 @@ class GitLabSignatureVerifierTest {
         @ValueSource(longs = {0L, -1L, -123L})
         void shouldRejectWebhookWithInvalidProjectId(long projectId) {
             // Given
-            GitLabProject project = new GitLabProject(projectId);
+            GitLabProject project = createProject(projectId);
             GitLabDeliveryHeaders headers = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -168,7 +168,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectWebhookWhenProjectIsNotConfigured() {
             // Given
-            GitLabProject project = new GitLabProject(UNKNOWN_PROJECT_ID);
+            GitLabProject project = createProject(UNKNOWN_PROJECT_ID);
             GitLabDeliveryHeaders headers = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -202,7 +202,7 @@ class GitLabSignatureVerifierTest {
         @ValueSource(strings = {" ", "   ", "\t", "\n"})
         void shouldRejectMissingDeliveryId(String deliveryId) {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             GitLabDeliveryHeaders headers = new GitLabDeliveryHeaders(
                     deliveryId,
@@ -220,7 +220,7 @@ class GitLabSignatureVerifierTest {
         @ValueSource(strings = {" ", "   ", "\t", "\n"})
         void shouldRejectMissingSignature(String signature) {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             GitLabDeliveryHeaders headers = new GitLabDeliveryHeaders(
                     DELIVERY_ID,
@@ -266,7 +266,7 @@ class GitLabSignatureVerifierTest {
         )
         void shouldRejectInvalidTimestamp(String timestamp) {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             GitLabDeliveryHeaders headers = createSignedHeaders(
                     SIGNING_TOKEN_1,
@@ -284,7 +284,7 @@ class GitLabSignatureVerifierTest {
         @ValueSource(longs = {-600L, 600L})
         void shouldRejectTimestampOutsideTolerance(long offsetSeconds) {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             String timestamp = String.valueOf(
                     Instant.now().plusSeconds(offsetSeconds).getEpochSecond()
@@ -306,7 +306,7 @@ class GitLabSignatureVerifierTest {
         @ValueSource(longs = {-240L, 0L, 240L})
         void shouldAcceptTimestampWithinTolerance(long offsetSeconds) {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             String timestamp = String.valueOf(
                     Instant.now().plusSeconds(offsetSeconds).getEpochSecond()
@@ -343,7 +343,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldAcceptValidSignature() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
             GitLabDeliveryHeaders headers = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -359,7 +359,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectInvalidSignature() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             GitLabDeliveryHeaders headers = new GitLabDeliveryHeaders(
                     DELIVERY_ID,
@@ -375,7 +375,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectSignatureCreatedWithAnotherProjectKey() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             GitLabDeliveryHeaders headers = createSignedHeaders(
                     SIGNING_TOKEN_2,
@@ -392,7 +392,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectSignatureWhenBodyIsModified() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
             GitLabDeliveryHeaders headers = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -421,7 +421,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectSignatureWhenDeliveryIdIsModified() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
             GitLabDeliveryHeaders originalHeaders = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -443,7 +443,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectSignatureWhenTimestampIsModified() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
             GitLabDeliveryHeaders originalHeaders = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -469,7 +469,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldAcceptSignatureWhenAtLeastOneSignatureMatches() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
             GitLabDeliveryHeaders validHeaders = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -491,7 +491,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectSignatureWhenNoneOfSignaturesMatch() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
 
             GitLabDeliveryHeaders headers = new GitLabDeliveryHeaders(
                     DELIVERY_ID,
@@ -507,7 +507,7 @@ class GitLabSignatureVerifierTest {
         @Test
         void shouldRejectSignatureWithUnsupportedVersion() {
             // Given
-            GitLabProject project = new GitLabProject(PROJECT_ID_1);
+            GitLabProject project = createProject(PROJECT_ID_1);
             GitLabDeliveryHeaders validHeaders = createSignedHeaders(
                     SIGNING_TOKEN_1,
                     DELIVERY_ID,
@@ -573,5 +573,9 @@ class GitLabSignatureVerifierTest {
 
     private static byte[] toBytes(String value) {
         return value.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static GitLabProject createProject(long projectId) {
+        return new GitLabProject(projectId, "ReviewSync", "https://gitlab.example.com/team/review-sync");
     }
 }

@@ -21,7 +21,7 @@ public class MergeRequestThenSteps extends AbstractCucumberSteps {
     }
 
     @Then("the only open merge request is !{int} titled {string}")
-    public void verifyOpenMergeRequest(int mergeRequestId, String title) {
+    public void verifyOpenMergeRequest(int mergeRequestNumber, String title) {
         getRestTestClient().get()
                 .uri(
                         builder -> builder.path(MERGE_REQUESTS_PATH)
@@ -32,7 +32,9 @@ public class MergeRequestThenSteps extends AbstractCucumberSteps {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.mergeRequests.length()").isEqualTo(1)
-                .jsonPath("$.mergeRequests[0].mergeRequestId").isEqualTo(mergeRequestId)
+                .jsonPath("$.mergeRequests[0].id").isEqualTo(9000 + mergeRequestNumber)
+                .jsonPath("$.mergeRequests[0].mergeRequestId").doesNotHaveJsonPath()
+                .jsonPath("$.mergeRequests[0].mergeRequestNumber").isEqualTo(mergeRequestNumber)
                 .jsonPath("$.mergeRequests[0].title").isEqualTo(title)
                 .jsonPath("$.mergeRequests[0].status").isEqualTo("OPEN");
     }

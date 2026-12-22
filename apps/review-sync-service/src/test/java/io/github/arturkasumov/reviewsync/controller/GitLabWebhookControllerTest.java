@@ -174,7 +174,7 @@ class GitLabWebhookControllerTest {
     private GitLabWebhookPayload createPayload() {
         GitLabWebhookPayload payload = mock(GitLabWebhookPayload.class);
 
-        GitLabProject project = new GitLabProject(PROJECT_ID);
+        GitLabProject project = new GitLabProject(PROJECT_ID, "ReviewSync", "https://gitlab.example.com/team/review-sync");
 
         when(payload.project()).thenReturn(project);
 

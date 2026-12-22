@@ -28,20 +28,25 @@ public class MergeRequestWhenSteps extends AbstractCucumberSteps {
     }
 
     @When("GitLab sends an open webhook for merge request !{int}")
-    public void sendOpenWebhook(int mergeRequestId) throws GeneralSecurityException {
+    public void sendOpenWebhook(int mergeRequestNumber) throws GeneralSecurityException {
         byte[] body = """
                       {
                           "object_kind": "merge_request",
                           "project": {"id": %d},
-                          "user": {"name": "Test User", "avatar_url": "https://gitlab.example.test/avatar.png"},
+                          "user": {"id": 77, "name": "Test User", "avatar_url": "https://gitlab.example.test/avatar.png"},
                           "object_attributes": {
                               "action": "open",
-                              "iid": %d,
+                              "id": %d, "iid": %d,
                               "title": "Add webhook support",
                               "url": "https://gitlab.example.test/demo/project/-/merge_requests/%d"
                           }
                       }
-                      """.formatted(PROJECT_ID, mergeRequestId, mergeRequestId).getBytes(UTF_8);
+                      """.formatted(PROJECT_ID, 9000 + mergeRequestNumber, mergeRequestNumber, mergeRequestNumber)
+                .getBytes(UTF_8);
+        sendWebhook(body);
+    }
+
+    private void sendWebhook(byte[] body) throws GeneralSecurityException {
         String deliveryId = UUID.randomUUID().toString();
         String timestamp = Long.toString(Instant.now().getEpochSecond());
 

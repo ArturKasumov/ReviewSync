@@ -1,7 +1,6 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
-import io.github.arturkasumov.reviewsync.domain.MergeRequestComment;
-import io.github.arturkasumov.reviewsync.domain.MergeRequestId;
+import io.github.arturkasumov.reviewsync.dto.CreateMergeRequestCommentData;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload.MergeRequestReference;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload.NoteAttributes;
@@ -15,6 +14,9 @@ import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -42,7 +44,7 @@ class NoteWebhookHandlerTest {
     @Test
     void shouldIgnoreEditedComments() {
         // Given
-        GitLabNoteWebhookPayload event = note("MergeRequest", "update", false, new MergeRequestReference(42L));
+        GitLabNoteWebhookPayload event = note("MergeRequest", "update", false, new MergeRequestReference(9042L, 42L));
 
         // When
         handler.handle(event);
@@ -54,7 +56,7 @@ class NoteWebhookHandlerTest {
     @Test
     void shouldIgnoreSystemNotes() {
         // Given
-        GitLabNoteWebhookPayload event = note("MergeRequest", "create", true, new MergeRequestReference(42L));
+        GitLabNoteWebhookPayload event = note("MergeRequest", "create", true, new MergeRequestReference(9042L, 42L));
 
         // When
         handler.handle(event);
@@ -73,6 +75,26 @@ class NoteWebhookHandlerTest {
 
         // Then
         verifyNoInteractions(comments);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = "   ")
+    void shouldRejectMissingOrBlankDiscussionId(String discussionId) {
+        // Given
+        GitLabNoteWebhookPayload event = note(
+                "MergeRequest", "create", false, new MergeRequestReference(9042L, 42L), discussionId
+        );
+
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            // When
+            var violations = factory.getValidator().validate(event);
+
+            // Then
+            assertThat(violations)
+                    .extracting(violation -> violation.getPropertyPath().toString())
+                    .containsExactly("objectAttributes.discussionId");
+        }
     }
 
     @Test
@@ -94,32 +116,42 @@ class NoteWebhookHandlerTest {
     @Test
     void shouldCreateCommentWhenNewMergeRequestNoteIsSupported() {
         // Given
-        GitLabNoteWebhookPayload event = note("MergeRequest", "create", false, new MergeRequestReference(42L));
+        GitLabNoteWebhookPayload event = note("MergeRequest", "create", false, new MergeRequestReference(9042L, 42L));
 
         // When
         handler.handle(event);
 
         // Then
-        ArgumentCaptor<MergeRequestComment> captor = ArgumentCaptor.forClass(MergeRequestComment.class);
+        ArgumentCaptor<CreateMergeRequestCommentData> captor = ArgumentCaptor.forClass(CreateMergeRequestCommentData.class);
         verify(comments).createMergeRequestComment(captor.capture());
-        assertThat(captor.getValue().getNoteId()).isEqualTo(1L);
-        assertThat(captor.getValue().getMergeRequestId()).isEqualTo(new MergeRequestId(123L, 42L));
-        assertThat(captor.getValue().getAuthorName()).isEqualTo("Reviewer");
-        assertThat(captor.getValue().getDiff()).isNull();
+        assertThat(captor.getValue().id()).isEqualTo(1L);
+        assertThat(captor.getValue().mergeRequest().id()).isEqualTo(9042L);
+        assertThat(captor.getValue().mergeRequest().projectId()).isEqualTo(123L);
+        assertThat(captor.getValue().mergeRequest().mergeRequestNumber()).isEqualTo(42L);
+        assertThat(captor.getValue().author().name()).isEqualTo("Reviewer");
+        assertThat(captor.getValue().diff().text()).isNull();
     }
 
     private GitLabNoteWebhookPayload note(String type, String action, boolean system, MergeRequestReference reference) {
+        return note(type, action, system, reference, "discussion-123");
+    }
+
+    private GitLabNoteWebhookPayload note(String type,
+                                          String action,
+                                          boolean system,
+                                          MergeRequestReference reference,
+                                          String discussionId) {
         return new GitLabNoteWebhookPayload(
                 "note",
-                new GitLabProject(123L),
-                new GitLabUser("Reviewer", null),
+                new GitLabProject(123L, "ReviewSync", "https://gitlab.example.com/team/review-sync"),
+                new GitLabUser(2L, "Reviewer", null),
                 new NoteAttributes(
                         1L,
                         type,
                         action,
                         "Fix validation",
                         2L,
-                        null,
+                        discussionId,
                         Instant.EPOCH,
                         system,
                         null,

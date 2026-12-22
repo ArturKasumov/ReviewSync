@@ -9,10 +9,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @RequiredArgsConstructor
 public class MergeRequestGivenSteps {
 
-    private final MergeRequestRepository mergeRequests;
+    private final MergeRequestRepository mergeRequestRepository;
 
     @Given("no merge requests exist")
     public void verifyNoMergeRequestsExist() {
-        assertThat(mergeRequests.count()).isZero();
+        assertThat(mergeRequestRepository.count()).isZero();
     }
 }
