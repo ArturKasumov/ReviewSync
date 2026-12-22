@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-gitlab-user
+      author: arturk
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE gitlab_user (
+                  id bigint PRIMARY KEY,
+                  name text NOT NULL,
+                  avatar_url text
+              );
+      rollback:
+        - dropTable:
+            tableName: gitlab_user

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-merge-request-reviewer
+      author: arturk
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE merge_request_reviewer (
+                  merge_request_id bigint NOT NULL REFERENCES merge_request(id),
+                  user_id bigint NOT NULL REFERENCES gitlab_user(id),
+                  state varchar(32) NOT NULL,
+                  PRIMARY KEY (merge_request_id, user_id)
+              );
+      rollback:
+        - dropTable:
+            tableName: merge_request_reviewer

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-merge-request-discussion
+      author: arturk
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE merge_request_discussion (
+                  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                  merge_request_id bigint NOT NULL REFERENCES merge_request(id),
+                  gitlab_discussion_id varchar(255),
+                  UNIQUE (merge_request_id, gitlab_discussion_id)
+              );
+      rollback:
+        - dropTable:
+            tableName: merge_request_discussion

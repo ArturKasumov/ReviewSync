@@ -1,13 +1,19 @@
 databaseChangeLog:
   - include:
-      file: changes/001-create-merge-request-table.yaml
+      file: changes/001-create-project.yaml
       relativeToChangelogFile: true
   - include:
-      file: changes/002-add-merge-request-author.yaml
+      file: changes/002-create-gitlab-user.yaml
       relativeToChangelogFile: true
   - include:
-      file: changes/003-create-merge-request-comment-table.yaml
+      file: changes/003-create-merge-request.yaml
       relativeToChangelogFile: true
   - include:
-      file: changes/004-add-comment-diff-context.yaml
+      file: changes/004-create-merge-request-reviewer.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/005-create-merge-request-discussion.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/006-create-merge-request-comment.yaml
       relativeToChangelogFile: true

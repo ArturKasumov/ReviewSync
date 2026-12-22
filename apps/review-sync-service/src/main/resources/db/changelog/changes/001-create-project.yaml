@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-project
+      author: arturk
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE project (
+                  id bigint PRIMARY KEY,
+                  name text,
+                  url text
+              );
+      rollback:
+        - dropTable:
+            tableName: project

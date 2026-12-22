@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-merge-request-comment
+      author: arturk
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE merge_request_comment (
+                  id bigint PRIMARY KEY,
+                  discussion_id bigint NOT NULL REFERENCES merge_request_discussion(id),
+                  author_id bigint NOT NULL REFERENCES gitlab_user(id),
+                  body text NOT NULL,
+                  created_at timestamptz NOT NULL,
+                  file_path text,
+                  old_line integer,
+                  new_line integer,
+                  diff text
+              );
+              CREATE INDEX idx_comment_discussion ON merge_request_comment (discussion_id, created_at, id);
+      rollback:
+        - dropTable:
+            tableName: merge_request_comment
