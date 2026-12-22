@@ -1,8 +1,9 @@
 export type MergeRequestState = 'OPEN' | 'CLOSE'
 
 export interface MergeRequestItem {
+  id: number
   projectId: number
-  mergeRequestId: number
+  mergeRequestNumber: number
   title: string
   url: string
   authorName?: string | null

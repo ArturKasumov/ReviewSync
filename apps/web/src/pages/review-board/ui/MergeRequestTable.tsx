@@ -22,7 +22,7 @@ export function MergeRequestTable({ items, revision }: MergeRequestTableProps) {
         </thead>
         <tbody>
           {items.map((item) => (
-            <MergeRequestRow key={`${item.projectId}:${item.mergeRequestId}`} item={item} revision={revision} />
+            <MergeRequestRow key={item.id} item={item} revision={revision} />
           ))}
         </tbody>
       </table>
@@ -32,12 +32,12 @@ export function MergeRequestTable({ items, revision }: MergeRequestTableProps) {
 
 function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision: number }) {
   const [expanded, setExpanded] = useState(false)
-  const commentsId = `comments-${item.projectId}-${item.mergeRequestId}`
+  const commentsId = `comments-${item.id}`
 
   return (
     <>
       <tr className={expanded ? styles['merge-request-row-expanded'] : undefined}>
-        <td><span className={styles['merge-request-number']}>!{item.mergeRequestId}</span></td>
+        <td><span className={styles['merge-request-number']}>!{item.mergeRequestNumber}</span></td>
         <td>
           <div className={styles['merge-request-author']}>
             {item.authorAvatarUrl && (
@@ -65,7 +65,7 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
               className={styles['comment-toggle']}
               aria-expanded={expanded}
               aria-controls={expanded ? commentsId : undefined}
-              aria-label={`Комментарии к MR !${item.mergeRequestId}, проект ${item.projectId}`}
+              aria-label={`Комментарии к MR !${item.mergeRequestNumber}, проект ${item.projectId}`}
               onClick={() => setExpanded((previous) => !previous)}
             >
               <span className={styles['comment-toggle-icon']} aria-hidden="true" />
@@ -76,7 +76,7 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
         </td>
         <td>
           <a href={item.url} target="_blank" rel="noopener noreferrer"
-            aria-label={`Запрос !${item.mergeRequestId}, проект ${item.projectId}, GitLab, новая вкладка`}>
+            aria-label={`Запрос !${item.mergeRequestNumber}, проект ${item.projectId}, GitLab, новая вкладка`}>
             GitLab <span aria-hidden="true">↗</span>
           </a>
         </td>
@@ -86,7 +86,7 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
           <td colSpan={4}>
             <MergeRequestComments
               projectId={item.projectId}
-              mergeRequestId={item.mergeRequestId}
+              mergeRequestNumber={item.mergeRequestNumber}
               revision={revision}
             />
           </td>

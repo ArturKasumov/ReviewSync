@@ -9,8 +9,8 @@ export async function fetchMergeRequests(state: MergeRequestState, page: number,
   return (await response.json()) as MergeRequestPage
 }
 
-export async function fetchMergeRequestComments(projectId: number, mergeRequestId: number, signal: AbortSignal) {
-  const response = await fetch(`/api/v1/merge-requests/${projectId}/${mergeRequestId}/comments`, {
+export async function fetchMergeRequestComments(projectId: number, mergeRequestNumber: number, signal: AbortSignal) {
+  const response = await fetch(`/api/v1/merge-requests/${projectId}/${mergeRequestNumber}/comments`, {
     cache: 'no-store',
     signal,
   })

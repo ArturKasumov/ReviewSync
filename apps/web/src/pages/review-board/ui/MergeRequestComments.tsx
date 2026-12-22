@@ -7,7 +7,7 @@ import buttonStyles from './SecondaryButton.module.css'
 
 interface MergeRequestCommentsProps {
   projectId: number
-  mergeRequestId: number
+  mergeRequestNumber: number
   revision: number
 }
 
@@ -16,11 +16,11 @@ const commentDateFormat = new Intl.DateTimeFormat('ru-RU', {
   timeStyle: 'short',
 })
 
-export function MergeRequestComments({ projectId, mergeRequestId, revision }: MergeRequestCommentsProps) {
-  const { comments, hasError, retry } = useMergeRequestComments(projectId, mergeRequestId, revision)
+export function MergeRequestComments({ projectId, mergeRequestNumber, revision }: MergeRequestCommentsProps) {
+  const { comments, hasError, retry } = useMergeRequestComments(projectId, mergeRequestNumber, revision)
 
   return (
-    <section className={styles['comment-panel']} aria-label={`Комментарии к MR !${mergeRequestId}`}>
+    <section className={styles['comment-panel']} aria-label={`Комментарии к MR !${mergeRequestNumber}`}>
       <header className={styles['comment-panel-header']}>
         <h2>Комментарии</h2>
         {comments && <span className={styles['comment-count']}>{comments.length}</span>}
