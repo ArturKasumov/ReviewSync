@@ -28,9 +28,9 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
         switch (attributes.action()) {
             case OPEN -> mergeRequestService.openMergeRequest(mergeRequestMapper.toOpenMergeRequestData(payload));
             case CLOSE -> mergeRequestService.closeMergeRequest(attributes.id());
+            case MERGE -> mergeRequestService.mergeMergeRequest(attributes.id());
             default -> {
-                // The board tracks open and close actions. Other actions intentionally leave it
-                // unchanged.
+                // Ignore unsupported actions.
             }
         }
     }

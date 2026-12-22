@@ -50,6 +50,13 @@
   --tab-icon: url('./icons/git-pull-request-closed-16.svg');
 }
 
+.tabs [data-state="MERGE"] {
+  --tab-ink: #6941a5;
+  --tab-surface: #f5f0ff;
+  --tab-border: #c7afea;
+  --tab-icon: url('./icons/git-merge-16.svg');
+}
+
 .tabs button:hover { background: var(--tab-surface); }
 
 .tabs button[aria-selected="true"] {

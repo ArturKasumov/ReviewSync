@@ -6,6 +6,7 @@ import styles from './MergeRequestBoard.module.css'
 const tabs = [
   { state: 'OPEN', label: 'Открытые' },
   { state: 'CLOSE', label: 'Закрытые' },
+  { state: 'MERGE', label: 'Слитые' },
 ] as const
 
 interface MergeRequestBoardProps {
@@ -66,7 +67,10 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
 }
 
 function tabDestination(key: string, active: MergeRequestState): MergeRequestState {
-  if (key === 'Home') return 'OPEN'
-  if (key === 'End') return 'CLOSE'
-  return active === 'OPEN' ? 'CLOSE' : 'OPEN'
+  if (key === 'Home') return tabs[0].state
+  if (key === 'End') return tabs[tabs.length - 1].state
+
+  const index = tabs.findIndex((tab) => tab.state === active)
+  const offset = key === 'ArrowLeft' ? -1 : 1
+  return tabs[(index + offset + tabs.length) % tabs.length].state
 }

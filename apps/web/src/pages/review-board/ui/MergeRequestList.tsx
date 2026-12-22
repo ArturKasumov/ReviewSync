@@ -4,6 +4,12 @@ import { MergeRequestTable } from './MergeRequestTable'
 import styles from './MergeRequestList.module.css'
 import buttonStyles from './SecondaryButton.module.css'
 
+const emptyMessages: Record<MergeRequestState, string> = {
+  OPEN: 'Открытых запросов пока нет',
+  CLOSE: 'Закрытых запросов пока нет',
+  MERGE: 'Слитых запросов пока нет',
+}
+
 interface MergeRequestListProps {
   state: MergeRequestState
   revision: number
@@ -28,7 +34,7 @@ export function MergeRequestList({ state, revision }: MergeRequestListProps) {
   if (response.mergeRequests.length === 0) {
     return (
       <p className={styles['list-message']} role="status">
-        {state === 'OPEN' ? 'Открытых запросов пока нет' : 'Закрытых запросов пока нет'}
+        {emptyMessages[state]}
       </p>
     )
   }

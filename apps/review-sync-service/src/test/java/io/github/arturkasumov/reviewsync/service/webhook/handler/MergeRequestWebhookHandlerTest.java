@@ -104,7 +104,7 @@ class MergeRequestWebhookHandlerTest {
         @ParameterizedTest
         @EnumSource(
                 value = GitLabMergeRequestStatus.class,
-                names = {"OPEN", "CLOSE"},
+                names = {"OPEN", "CLOSE", "MERGE"},
                 mode = EnumSource.Mode.EXCLUDE
         )
         void shouldIgnoreUnsupportedAction(GitLabMergeRequestStatus action) {
