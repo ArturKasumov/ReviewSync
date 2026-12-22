@@ -21,7 +21,11 @@ public enum ErrorCode {
 
     UNSUPPORTED_WEBHOOK_TYPE("REVIEW_SYNC_005",
             "The webhook type is not supported.",
-            HttpStatus.BAD_REQUEST);
+            HttpStatus.BAD_REQUEST),
+
+    NOT_FOUND("REVIEW_SYNC_006",
+            "Entity not found.",
+            HttpStatus.NOT_FOUND);
 
     private final String code;
     private final String defaultMessage;

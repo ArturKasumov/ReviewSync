@@ -1,13 +1,18 @@
 package io.github.arturkasumov.reviewsync.service;
 
 import io.github.arturkasumov.reviewsync.config.GitLabWebhookProperties;
-import io.github.arturkasumov.reviewsync.domain.MergeRequest;
-import io.github.arturkasumov.reviewsync.dto.MergeRequestStatusChange;
+import io.github.arturkasumov.reviewsync.domain.GitLabUserEntity;
+import io.github.arturkasumov.reviewsync.domain.MergeRequestEntity;
+import io.github.arturkasumov.reviewsync.domain.ProjectEntity;
+import io.github.arturkasumov.reviewsync.dto.OpenMergeRequestData;
 import io.github.arturkasumov.reviewsync.dto.event.MergeRequestStatusChangedEvent;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestPageResponse;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestResponse;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
+import io.github.arturkasumov.reviewsync.exception.MergeRequestNotFoundException;
+import io.github.arturkasumov.reviewsync.mapper.MergeRequestMapper;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestRepository;
+import io.github.arturkasumov.reviewsync.repository.ProjectRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
@@ -19,64 +24,69 @@ import java.util.Set;
 @Service
 public class MergeRequestService {
 
-    private final MergeRequestRepository repository;
+    private final MergeRequestRepository mergeRequestRepository;
+    private final ProjectRepository projectRepository;
+    private final GitLabUserService gitLabUserService;
+    private final MergeRequestMapper mergeRequestMapper;
     private final ApplicationEventPublisher eventPublisher;
     private final Set<Long> projectIds;
 
-    public MergeRequestService(
-            MergeRequestRepository repository,
+    public MergeRequestService(MergeRequestRepository mergeRequestRepository,
+            ProjectRepository projectRepository,
+            GitLabUserService gitLabUserService,
+            MergeRequestMapper mergeRequestMapper,
             GitLabWebhookProperties properties,
             ApplicationEventPublisher eventPublisher) {
-
-        this.repository = repository;
+        this.mergeRequestRepository = mergeRequestRepository;
+        this.projectRepository = projectRepository;
+        this.gitLabUserService = gitLabUserService;
+        this.mergeRequestMapper = mergeRequestMapper;
         this.eventPublisher = eventPublisher;
         this.projectIds = Set.copyOf(properties.signingTokens().keySet());
     }
 
     @Transactional
-    public void applyStatusChange(MergeRequestStatusChange change) {
-        int changedRows = switch (change.status()) {
-            case OPEN -> repository.insertOpened(
-                    change.projectId(),
-                    change.mergeRequestId(),
-                    change.title(),
-                    change.url(),
-                    change.authorName(),
-                    change.authorAvatarUrl()
-            );
-            case CLOSE -> repository.closeOpened(
-                    change.projectId(),
-                    change.mergeRequestId(),
-                    change.title(),
-                    change.url()
-            );
-            default -> throw new IllegalArgumentException("Unsupported merge request action " + change.status());
-        };
-
-        if (changedRows > 0) {
-            eventPublisher.publishEvent(new MergeRequestStatusChangedEvent());
+    public void openMergeRequest(OpenMergeRequestData data) {
+        if (mergeRequestRepository.existsById(data.id())) {
+            return;
         }
+
+        if (!projectRepository.existsById(data.project().id())) {
+            createProject(data.project());
+        }
+
+        GitLabUserEntity author = gitLabUserService.findOrCreateAuthor(data.author());
+        MergeRequestEntity request = mergeRequestMapper.toMergeRequestEntity(data, author);
+        mergeRequestRepository.save(request);
+        eventPublisher.publishEvent(new MergeRequestStatusChangedEvent());
+    }
+
+    @Transactional(readOnly = true)
+    public MergeRequestEntity getMergeRequest(Long id) {
+        return mergeRequestRepository.findById(id)
+                .orElseThrow(MergeRequestNotFoundException::new);
+    }
+
+    @Transactional
+    public void closeMergeRequest(Long id) {
+        MergeRequestEntity request = getMergeRequest(id);
+        request.close();
+        eventPublisher.publishEvent(new MergeRequestStatusChangedEvent());
+    }
+
+    private void createProject(OpenMergeRequestData.ProjectData project) {
+        projectRepository.save(new ProjectEntity(project.id(), project.name(), project.url(), true));
     }
 
     @Transactional(readOnly = true)
     public MergeRequestPageResponse getMergeRequests(GitLabMergeRequestStatus status, PageRequest pageRequest) {
-        Slice<MergeRequest> mergeRequests = repository.findByProjectsAndStatus(
+        Slice<MergeRequestEntity> mergeRequests = mergeRequestRepository.findByProjectsAndStatus(
                 projectIds,
                 status,
                 pageRequest
         );
 
-        Slice<MergeRequestResponse> response = mergeRequests.map(
-                mergeRequest -> new MergeRequestResponse(
-                        mergeRequest.getId().getProjectId(),
-                        mergeRequest.getId().getMergeRequestId(),
-                        mergeRequest.getTitle(),
-                        mergeRequest.getUrl(),
-                        mergeRequest.getAuthorName(),
-                        mergeRequest.getAuthorAvatarUrl(),
-                        mergeRequest.getStatus()
-                )
-        );
+        Slice<MergeRequestResponse> response = mergeRequests.map(mergeRequestMapper::toMergeRequestResponse);
         return new MergeRequestPageResponse(response.getContent(), response.hasNext());
     }
 }

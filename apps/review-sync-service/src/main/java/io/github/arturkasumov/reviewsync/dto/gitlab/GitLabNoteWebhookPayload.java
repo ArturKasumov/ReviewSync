@@ -22,7 +22,7 @@ public record GitLabNoteWebhookPayload(
             @NotBlank String action,
             @NotBlank @JsonProperty("note") String body,
             @NotNull @Positive @JsonProperty("author_id") Long authorId,
-            @JsonProperty("discussion_id") String discussionId,
+            @NotBlank @JsonProperty("discussion_id") String discussionId,
             @NotNull @JsonProperty("created_at") Instant createdAt,
             @NotNull Boolean system,
             @JsonProperty("line_code") String lineCode,
@@ -48,7 +48,8 @@ public record GitLabNoteWebhookPayload(
     }
 
     public record MergeRequestReference(
-            @NotNull @Positive @JsonProperty("iid") Long mergeRequestId
+            @NotNull @Positive Long id,
+            @NotNull @Positive @JsonProperty("iid") Long mergeRequestNumber
     ) {
     }
 }

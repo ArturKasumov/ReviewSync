@@ -1,5 +1,6 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
+import io.github.arturkasumov.reviewsync.dto.CreateMergeRequestCommentData;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload.NoteAttributes;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
@@ -32,7 +33,8 @@ public class NoteWebhookHandler implements GitLabWebhookHandler {
             return;
         }
 
-        mergeRequestCommentService.createMergeRequestComment(mergeRequestCommentMapper.toMergeRequestComment(payload));
+        CreateMergeRequestCommentData data = mergeRequestCommentMapper.toCreateMergeRequestCommentData(payload);
+        mergeRequestCommentService.createMergeRequestComment(data);
     }
 
     private boolean isSupportedComment(NoteAttributes note) {

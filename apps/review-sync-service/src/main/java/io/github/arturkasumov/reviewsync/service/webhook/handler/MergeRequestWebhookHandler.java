@@ -1,10 +1,9 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
-import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
-import io.github.arturkasumov.reviewsync.dto.MergeRequestStatusChange;
 import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
+import io.github.arturkasumov.reviewsync.mapper.MergeRequestMapper;
 import io.github.arturkasumov.reviewsync.service.MergeRequestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -13,7 +12,8 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
 
-    private final MergeRequestService mergeRequests;
+    private final MergeRequestService mergeRequestService;
+    private final MergeRequestMapper mergeRequestMapper;
 
     @Override
     public String objectKind() {
@@ -26,27 +26,12 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
         GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes attributes = payload.objectAttributes();
 
         switch (attributes.action()) {
-            case OPEN, CLOSE -> applyStatus(payload.project().projectId(), attributes, payload.user());
+            case OPEN -> mergeRequestService.openMergeRequest(mergeRequestMapper.toOpenMergeRequestData(payload));
+            case CLOSE -> mergeRequestService.closeMergeRequest(attributes.id());
             default -> {
                 // The board tracks open and close actions. Other actions intentionally leave it
                 // unchanged.
             }
         }
-    }
-
-    private void applyStatus(long projectId,
-                             GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes attributes,
-                             GitLabUser user) {
-        mergeRequests.applyStatusChange(
-                new MergeRequestStatusChange(
-                        projectId,
-                        attributes.mergeRequestId(),
-                        attributes.title(),
-                        attributes.url(),
-                        user.name(),
-                        user.avatarUrl(),
-                        attributes.action()
-                )
-        );
     }
 }

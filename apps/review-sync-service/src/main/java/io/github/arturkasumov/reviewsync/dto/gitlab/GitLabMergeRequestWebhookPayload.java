@@ -16,7 +16,8 @@ public record GitLabMergeRequestWebhookPayload(
 
     public record GitLabMergeRequestAttributes(
             @NotNull GitLabMergeRequestStatus action,
-            @NotNull @Positive @JsonProperty("iid") Long mergeRequestId,
+            @NotNull @Positive Long id,
+            @NotNull @Positive @JsonProperty("iid") Long mergeRequestNumber,
             @NotBlank String title,
             @NotBlank String url
     ) {

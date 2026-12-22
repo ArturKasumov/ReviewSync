@@ -1,12 +1,15 @@
 package io.github.arturkasumov.reviewsync.service;
 
-import io.github.arturkasumov.reviewsync.domain.MergeRequestComment;
-import io.github.arturkasumov.reviewsync.domain.MergeRequestId;
+import io.github.arturkasumov.reviewsync.domain.GitLabUserEntity;
+import io.github.arturkasumov.reviewsync.domain.MergeRequestCommentEntity;
+import io.github.arturkasumov.reviewsync.domain.MergeRequestDiscussionEntity;
+import io.github.arturkasumov.reviewsync.domain.MergeRequestEntity;
+import io.github.arturkasumov.reviewsync.dto.CreateMergeRequestCommentData;
 import io.github.arturkasumov.reviewsync.dto.event.MergeRequestCommentsChangedEvent;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestCommentResponse;
 import io.github.arturkasumov.reviewsync.mapper.MergeRequestCommentMapper;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestCommentRepository;
-import io.github.arturkasumov.reviewsync.repository.MergeRequestRepository;
+import io.github.arturkasumov.reviewsync.repository.MergeRequestDiscussionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -19,26 +22,38 @@ import java.util.List;
 public class MergeRequestCommentService {
 
     private final MergeRequestCommentRepository mergeRequestCommentRepository;
-    private final MergeRequestRepository mergeRequestRepository;
-    private final ApplicationEventPublisher events;
+    private final MergeRequestService mergeRequestService;
+    private final MergeRequestDiscussionRepository mergeRequestDiscussionRepository;
+    private final GitLabUserService gitLabUserService;
+    private final ApplicationEventPublisher eventPublisher;
     private final MergeRequestCommentMapper mergeRequestCommentMapper;
 
     @Transactional
-    public void createMergeRequestComment(MergeRequestComment comment) {
-        MergeRequestId id = comment.getMergeRequestId();
-        if (!mergeRequestRepository.existsById(id)) {
+    public void createMergeRequestComment(CreateMergeRequestCommentData data) {
+        if (mergeRequestCommentRepository.existsById(data.id())) {
             return;
         }
 
-        int inserted = mergeRequestCommentRepository.insertComment(comment);
-        if (inserted > 0) {
-            events.publishEvent(new MergeRequestCommentsChangedEvent());
-        }
+        MergeRequestEntity mergeRequest = mergeRequestService.getMergeRequest(data.mergeRequest().id());
+        GitLabUserEntity author = gitLabUserService.findOrCreateAuthor(data.author());
+        MergeRequestDiscussionEntity discussion = findOrCreateDiscussion(mergeRequest, data.discussionId());
+        MergeRequestCommentEntity comment = mergeRequestCommentMapper.toMergeRequestComment(data, discussion, author);
+        mergeRequestCommentRepository.save(comment);
+        eventPublisher.publishEvent(new MergeRequestCommentsChangedEvent());
+    }
+
+    private MergeRequestDiscussionEntity findOrCreateDiscussion(MergeRequestEntity mergeRequest, String discussionId) {
+        return mergeRequestDiscussionRepository.findByMergeRequestIdAndGitlabDiscussionId(mergeRequest.getId(), discussionId)
+                .orElseGet(() -> createDiscussion(mergeRequest, discussionId));
+    }
+
+    private MergeRequestDiscussionEntity createDiscussion(MergeRequestEntity mergeRequest, String discussionId) {
+        return mergeRequestDiscussionRepository.save(new MergeRequestDiscussionEntity(null, mergeRequest, discussionId));
     }
 
     @Transactional(readOnly = true)
-    public List<MergeRequestCommentResponse> getMergeRequestComments(MergeRequestId id) {
-        return mergeRequestCommentRepository.findByMergeRequestIdOrderByCreatedAtAscNoteIdAsc(id)
+    public List<MergeRequestCommentResponse> getMergeRequestComments(long projectId, long mergeRequestNumber) {
+        return mergeRequestCommentRepository.findComments(projectId, mergeRequestNumber)
                 .stream()
                 .map(mergeRequestCommentMapper::toMergeRequestCommentResponse)
                 .toList();

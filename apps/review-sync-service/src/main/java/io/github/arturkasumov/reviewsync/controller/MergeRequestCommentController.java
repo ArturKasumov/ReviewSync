@@ -1,6 +1,5 @@
 package io.github.arturkasumov.reviewsync.controller;
 
-import io.github.arturkasumov.reviewsync.domain.MergeRequestId;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestCommentResponse;
 import io.github.arturkasumov.reviewsync.service.MergeRequestCommentService;
 import jakarta.validation.constraints.Positive;
@@ -18,12 +17,12 @@ public class MergeRequestCommentController {
     private final MergeRequestCommentService mergeRequestCommentService;
 
     @GetMapping(
-            path = "/{projectId}/{mergeRequestId}/comments"
+            path = "/{projectId}/{mergeRequestNumber}/comments"
     )
     @ResponseStatus(HttpStatus.OK)
     public List<MergeRequestCommentResponse> getMergeRequestComments(
                                                                      @PathVariable @Positive long projectId,
-                                                                     @PathVariable @Positive long mergeRequestId) {
-        return mergeRequestCommentService.getMergeRequestComments(new MergeRequestId(projectId, mergeRequestId));
+                                                                     @PathVariable @Positive long mergeRequestNumber) {
+        return mergeRequestCommentService.getMergeRequestComments(projectId, mergeRequestNumber);
     }
 }
