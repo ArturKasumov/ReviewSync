@@ -179,6 +179,22 @@ class MergeRequestServiceTest {
         }
 
         @Test
+        void shouldPublishOnlyOneStatusChangeForRepeatedMerge() {
+            // Given
+            MergeRequestEntity request = new MergeRequestEntity();
+            request.setStatus(OPEN);
+            when(mergeRequestRepository.findById(ID)).thenReturn(Optional.of(request));
+
+            // When
+            sut.mergeMergeRequest(ID);
+            sut.mergeMergeRequest(ID);
+
+            // Then
+            assertThat(request.getStatus()).isEqualTo(GitLabMergeRequestStatus.MERGE);
+            verify(eventPublisher).publishEvent(any(MergeRequestStatusChangedEvent.class));
+        }
+
+        @Test
         void shouldIgnoreDuplicateOpen() {
             // Given
             when(mergeRequestRepository.existsById(ID)).thenReturn(true);

@@ -1,4 +1,4 @@
-export type MergeRequestState = 'OPEN' | 'CLOSE'
+export type MergeRequestState = 'OPEN' | 'CLOSE' | 'MERGE'
 
 export interface MergeRequestItem {
   id: number

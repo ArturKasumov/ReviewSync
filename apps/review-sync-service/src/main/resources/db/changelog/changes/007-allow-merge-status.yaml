@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-allow-merge-status
+      author: arturk
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE merge_request
+                  DROP CONSTRAINT merge_request_status_check,
+                  ADD CONSTRAINT merge_request_status_check CHECK (status IN ('OPEN', 'CLOSE', 'MERGE'));
+      rollback:
+        - sql:
+            sql: |
+              ALTER TABLE merge_request
+                  DROP CONSTRAINT merge_request_status_check,
+                  ADD CONSTRAINT merge_request_status_check CHECK (status IN ('OPEN', 'CLOSE'));

@@ -62,6 +62,14 @@ public class MergeRequestEntity implements Persistable<Long> {
         status = GitLabMergeRequestStatus.CLOSE;
     }
 
+    public void merge() {
+        if (status != GitLabMergeRequestStatus.OPEN) {
+            throw new IllegalStateException("Cannot merge request with status " + status + ". Expected OPEN.");
+        }
+
+        status = GitLabMergeRequestStatus.MERGE;
+    }
+
     @PostLoad
     @PostPersist
     private void markPersisted() {

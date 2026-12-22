@@ -61,17 +61,27 @@ public class MergeRequestService {
         eventPublisher.publishEvent(new MergeRequestStatusChangedEvent());
     }
 
-    @Transactional(readOnly = true)
-    public MergeRequestEntity getMergeRequest(Long id) {
-        return mergeRequestRepository.findById(id)
-                .orElseThrow(MergeRequestNotFoundException::new);
-    }
-
     @Transactional
     public void closeMergeRequest(Long id) {
         MergeRequestEntity request = getMergeRequest(id);
         request.close();
         eventPublisher.publishEvent(new MergeRequestStatusChangedEvent());
+    }
+
+    @Transactional
+    public void mergeMergeRequest(Long id) {
+        MergeRequestEntity request = getMergeRequest(id);
+        if (request.getStatus() == GitLabMergeRequestStatus.MERGE) {
+            return;
+        }
+
+        request.merge();
+        eventPublisher.publishEvent(new MergeRequestStatusChangedEvent());
+    }
+
+    public MergeRequestEntity getMergeRequest(Long id) {
+        return mergeRequestRepository.findById(id)
+                .orElseThrow(MergeRequestNotFoundException::new);
     }
 
     private void createProject(OpenMergeRequestData.ProjectData project) {
