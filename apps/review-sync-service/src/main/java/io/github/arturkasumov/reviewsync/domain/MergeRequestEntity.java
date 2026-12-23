@@ -20,7 +20,10 @@ public class MergeRequestEntity implements Persistable<Long> {
     @Id
     private Long id;
 
-    @Column(nullable = false)
+    @Column(
+            name = "project_id",
+            nullable = false
+    )
     private Long projectId;
 
     @ManyToOne(fetch = FetchType.LAZY)
