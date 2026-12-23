@@ -1,16 +1,14 @@
+import { useTranslation } from 'react-i18next'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import styles from './AppHeader.module.css'
 
-const connectionLabels = {
-  connecting: 'Подключение',
-  connected: 'Подключено',
-  reconnecting: 'Переподключение',
-}
-
 interface AppHeaderProps {
-  connection: keyof typeof connectionLabels
+  connection: 'connecting' | 'connected' | 'reconnecting'
 }
 
 export function AppHeader({ connection }: AppHeaderProps) {
+  const { t } = useTranslation()
+
   return (
     <header className={styles['topbar']}>
       <div className={`${styles['topbar-inner']} page-width`}>
@@ -29,9 +27,12 @@ export function AppHeader({ connection }: AppHeaderProps) {
           </svg>
           <span>ReviewSync</span>
         </div>
-        <div className={`${styles.connection} ${styles[`connection--${connection}`]}`} role="status">
-          <span className={styles['connection-dot']} aria-hidden="true" />
-          {connectionLabels[connection]}
+        <div className={styles['header-actions']}>
+          <div className={`${styles.connection} ${styles[`connection--${connection}`]}`} role="status">
+            <span className={styles['connection-dot']} aria-hidden="true" />
+            {t(`connection.${connection}`)}
+          </div>
+          <LanguageSwitcher />
         </div>
       </div>
     </header>

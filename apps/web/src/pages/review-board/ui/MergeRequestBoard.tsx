@@ -1,12 +1,13 @@
 import { useState, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MergeRequestState } from '@/entities/merge-request'
 import { MergeRequestList } from './MergeRequestList'
 import styles from './MergeRequestBoard.module.css'
 
 const tabs = [
-  { state: 'OPEN', label: 'Открытые' },
-  { state: 'CLOSE', label: 'Закрытые' },
-  { state: 'MERGE', label: 'Слитые' },
+  { state: 'OPEN' },
+  { state: 'CLOSE' },
+  { state: 'MERGE' },
 ] as const
 
 interface MergeRequestBoardProps {
@@ -14,6 +15,7 @@ interface MergeRequestBoardProps {
 }
 
 export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
+  const { t } = useTranslation()
   const [state, setState] = useState<MergeRequestState>('OPEN')
 
   function moveTabFocus(event: KeyboardEvent<HTMLButtonElement>, active: MergeRequestState) {
@@ -27,9 +29,9 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
 
   return (
     <main className={`${styles['board']} page-width`} aria-labelledby="board-heading">
-      <h1 id="board-heading">Доска ревью</h1>
+      <h1 id="board-heading">{t('board.heading')}</h1>
       <div className={styles['board-card']}>
-        <div className={styles['tabs']} role="tablist" aria-label="Статус запроса">
+        <div className={styles['tabs']} role="tablist" aria-label={t('board.status')}>
           {tabs.map((tab) => (
             <button
               key={tab.state}
@@ -44,7 +46,7 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
               onKeyDown={(event) => moveTabFocus(event, tab.state)}
             >
               <span className={styles['tab-status-icon']} aria-hidden="true" />
-              {tab.label}
+              {t(`board.tabs.${tab.state}`)}
             </button>
           ))}
         </div>

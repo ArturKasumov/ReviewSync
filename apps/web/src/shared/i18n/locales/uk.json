@@ -1,0 +1,65 @@
+{
+  "language": "Мова",
+  "connection": {
+    "connecting": "Підключення",
+    "connected": "Підключено",
+    "reconnecting": "Повторне підключення"
+  },
+  "board": {
+    "heading": "Дошка рев’ю",
+    "status": "Статус запиту на злиття",
+    "tabs": {
+      "OPEN": "Відкриті",
+      "CLOSE": "Закриті",
+      "MERGE": "Злиті"
+    }
+  },
+  "list": {
+    "error": "Не вдалося завантажити запити на злиття.",
+    "loading": "Завантаження запитів на злиття…",
+    "empty": {
+      "OPEN": "Відкритих запитів на злиття поки немає",
+      "CLOSE": "Закритих запитів на злиття поки немає",
+      "MERGE": "Злитих запитів поки немає"
+    }
+  },
+  "pagination": {
+    "label": "Сторінки запитів на злиття",
+    "previous": "Назад",
+    "next": "Далі",
+    "page": "Сторінка {{page}}"
+  },
+  "table": {
+    "mergeRequest": "Запит на злиття",
+    "reviewers": "Рев’юери",
+    "unassigned": "Не призначені",
+    "unknownStatus": "Невідомий статус",
+    "unknownAuthor": "Не вказано",
+    "project": "проєкт {{projectId}}",
+    "commentsLabel": "Коментарі до MR !{{number}}, {{projectLabel}}",
+    "gitLabLink": "MR !{{number}}, {{projectLabel}}, GitLab, нова вкладка",
+    "reviewStates": {
+      "commented": "Залишив коментарі",
+      "approved": "Схвалив",
+      "review_started": "Переглядає",
+      "requested_changes": "Запросив зміни",
+      "unreviewed": "Не почав",
+      "reviewed": "Завершив рев’ю",
+      "unapproved": "Відкликав схвалення",
+      "review_failed": "Помилка рев’ю"
+    }
+  },
+  "comments": {
+    "heading": "Коментарі",
+    "label": "Коментарі до MR !{{number}}",
+    "error": "Не вдалося завантажити коментарі.",
+    "loading": "Завантаження коментарів…",
+    "empty": "Коментарів поки немає.",
+    "replies": "Відповіді",
+    "changedCode": "Змінений код",
+    "diff": "Фрагмент змін",
+    "commentLine": "Рядок коментаря",
+    "diffUnavailable": "Текст змін для цього рядка недоступний."
+  },
+  "retry": "Повторити"
+}

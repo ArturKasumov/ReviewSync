@@ -1,26 +1,17 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MergeRequestItem } from '@/entities/merge-request'
 import { MergeRequestComments } from './MergeRequestComments'
 import styles from './MergeRequestTable.module.css'
 
-const reviewStates = new Map([
-  ['commented', 'Оставил комментарии'],
-  ['approved', 'Одобрил'],
-  ['review_started', 'Смотрит'],
-  ['requested_changes', 'Запросил изменения'],
-  ['unreviewed', 'Не начал'],
-  ['reviewed', 'Завершил ревью'],
-  ['unapproved', 'Отозвал одобрение'],
-  ['review_failed', 'Ошибка ревью'],
-])
-
 function ReviewBadge({ state, hasComments }: { state?: string; hasComments?: boolean }) {
+  const { t } = useTranslation()
   const showComments = hasComments && (!state || ['unreviewed', 'review_started', 'reviewed'].includes(state))
   const status = showComments ? 'commented' : state
 
   return (
     <span className={styles.badge} data-state={status}>
-      {reviewStates.get(status ?? '') ?? 'Статус неизвестен'}
+      {t(`table.reviewStates.${status ?? ''}`, { defaultValue: t('table.unknownStatus') })}
     </span>
   )
 }
@@ -31,13 +22,15 @@ interface MergeRequestTableProps {
 }
 
 export function MergeRequestTable({ items, revision }: MergeRequestTableProps) {
+  const { t } = useTranslation()
+
   return (
     <div className={styles['merge-requests-scroll']}>
       <table className={styles['merge-requests']}>
         <thead>
           <tr>
-            <th scope="col">Мерж-реквест</th>
-            <th scope="col">Ревьюеры</th>
+            <th scope="col">{t('table.mergeRequest')}</th>
+            <th scope="col">{t('table.reviewers')}</th>
           </tr>
         </thead>
         <tbody>
@@ -51,9 +44,10 @@ export function MergeRequestTable({ items, revision }: MergeRequestTableProps) {
 }
 
 function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision: number }) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   const projectName = item.projectName?.trim()
-  const projectLabel = projectName || `проект ${item.projectId}`
+  const projectLabel = projectName || t('table.project', { projectId: item.projectId })
   const commentsId = `comments-${item.id}`
 
   return (
@@ -73,15 +67,15 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
                 className={styles['comment-toggle']}
                 aria-expanded={expanded}
                 aria-controls={expanded ? commentsId : undefined}
-                aria-label={`Комментарии к MR !${item.mergeRequestNumber}, ${projectLabel}`}
+                aria-label={t('table.commentsLabel', { number: item.mergeRequestNumber, projectLabel })}
                 onClick={() => setExpanded((previous) => !previous)}
               >
                 <span className={styles['comment-toggle-icon']} aria-hidden="true" />
-                Комментарии
+                {t('comments.heading')}
                 <span className={styles['comment-toggle-chevron']} aria-hidden="true" />
               </button>
               <a href={item.url} target="_blank" rel="noopener noreferrer"
-                aria-label={`Запрос !${item.mergeRequestNumber}, ${projectLabel}, GitLab, новая вкладка`}>
+                aria-label={t('table.gitLabLink', { number: item.mergeRequestNumber, projectLabel })}>
                 GitLab <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -89,7 +83,7 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
         </td>
         <td>
           <div className={styles.reviewers}>
-            <span className={styles.mobileLabel}>Ревьюеры</span>
+            <span className={styles.mobileLabel}>{t('table.reviewers')}</span>
             {item.reviewers?.length ? (
               <ul className={styles.reviewerList}>
                 {item.reviewers.map((reviewer) => (
@@ -99,7 +93,7 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
                   </li>
                 ))}
               </ul>
-            ) : 'Не назначены'}
+            ) : t('table.unassigned')}
           </div>
         </td>
       </tr>
@@ -119,6 +113,8 @@ function MergeRequestRow({ item, revision }: { item: MergeRequestItem; revision:
 }
 
 function UserProfile({ name, avatarUrl }: { name?: string | null; avatarUrl?: string | null }) {
+  const { t } = useTranslation()
+
   return (
     <div className={styles['merge-request-author']}>
       {avatarUrl && (
@@ -134,7 +130,7 @@ function UserProfile({ name, avatarUrl }: { name?: string | null; avatarUrl?: st
           onError={(event) => { event.currentTarget.hidden = true }}
         />
       )}
-      <span>{name ?? 'Не указан'}</span>
+      <span>{name ?? t('table.unknownAuthor')}</span>
     </div>
   )
 }
