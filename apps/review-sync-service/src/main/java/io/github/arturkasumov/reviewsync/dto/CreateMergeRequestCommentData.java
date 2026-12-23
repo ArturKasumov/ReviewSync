@@ -8,7 +8,7 @@ public record CreateMergeRequestCommentData(
         String body,
         Instant createdAt,
         MergeRequestData mergeRequest,
-        AuthorData author,
+        UserData author,
         DiffData diff
 ) {
     public record MergeRequestData(

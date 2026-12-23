@@ -35,7 +35,7 @@ public class MergeRequestCommentService {
         }
 
         MergeRequestEntity mergeRequest = mergeRequestService.getMergeRequest(data.mergeRequest().id());
-        GitLabUserEntity author = gitLabUserService.findOrCreateAuthor(data.author());
+        GitLabUserEntity author = gitLabUserService.findOrCreateUser(data.author());
         MergeRequestDiscussionEntity discussion = findOrCreateDiscussion(mergeRequest, data.discussionId());
         MergeRequestCommentEntity comment = mergeRequestCommentMapper.toMergeRequestComment(data, discussion, author);
         mergeRequestCommentRepository.save(comment);

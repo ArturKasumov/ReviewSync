@@ -1,10 +1,15 @@
 package io.github.arturkasumov.reviewsync.domain;
 
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
+import io.github.arturkasumov.reviewsync.enums.ReviewerState;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 import org.springframework.data.domain.Persistable;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -17,6 +22,15 @@ public class MergeRequestEntity implements Persistable<Long> {
 
     @Column(nullable = false)
     private Long projectId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "project_id",
+            insertable = false,
+            updatable = false
+    )
+    @Setter(lombok.AccessLevel.NONE)
+    private ProjectEntity project;
 
     @Column(nullable = false)
     private Long mergeRequestNumber;
@@ -49,6 +63,22 @@ public class MergeRequestEntity implements Persistable<Long> {
             length = 16
     )
     private GitLabMergeRequestStatus status;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "merge_request_reviewer",
+            joinColumns = @JoinColumn(name = "merge_request_id")
+    )
+    @MapKeyJoinColumn(name = "user_id")
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "state",
+            nullable = false,
+            length = 32
+    )
+    @BatchSize(size = 50)
+    @Setter(lombok.AccessLevel.NONE)
+    private Map<GitLabUserEntity, ReviewerState> reviewers = new HashMap<>();
 
     @Transient
     @Setter(lombok.AccessLevel.NONE)

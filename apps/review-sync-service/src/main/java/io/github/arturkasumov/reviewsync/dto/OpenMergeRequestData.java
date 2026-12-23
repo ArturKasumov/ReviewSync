@@ -1,17 +1,14 @@
 package io.github.arturkasumov.reviewsync.dto;
 
+import java.util.List;
+
 public record OpenMergeRequestData(
         Long id,
         Long mergeRequestNumber,
         String title,
         String url,
         ProjectData project,
-        AuthorData author
+        UserData author,
+        List<ReviewerData> reviewers
 ) {
-    public record ProjectData(
-            Long id,
-            String name,
-            String url
-    ) {
-    }
 }

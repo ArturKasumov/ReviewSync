@@ -1,8 +1,8 @@
 package io.github.arturkasumov.reviewsync.dto;
 
-public record AuthorData(
+public record ProjectData(
         Long id,
         String name,
-        String avatarUrl
+        String url
 ) {
 }
