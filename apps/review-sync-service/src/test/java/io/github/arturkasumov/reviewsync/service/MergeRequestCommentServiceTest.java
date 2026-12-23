@@ -1,7 +1,7 @@
 package io.github.arturkasumov.reviewsync.service;
 
 import io.github.arturkasumov.reviewsync.domain.*;
-import io.github.arturkasumov.reviewsync.dto.AuthorData;
+import io.github.arturkasumov.reviewsync.dto.UserData;
 import io.github.arturkasumov.reviewsync.dto.CreateMergeRequestCommentData;
 import io.github.arturkasumov.reviewsync.dto.event.MergeRequestCommentsChangedEvent;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestCommentResponse;
@@ -68,7 +68,7 @@ class MergeRequestCommentServiceTest {
         CreateMergeRequestCommentData data = createCommentData("discussion-123");
         MergeRequestCommentEntity stored = createMergeRequestComment();
         when(mergeRequestService.getMergeRequest(9042L)).thenReturn(stored.getMergeRequest());
-        when(gitLabUserService.findOrCreateAuthor(data.author())).thenReturn(stored.getAuthor());
+        when(gitLabUserService.findOrCreateUser(data.author())).thenReturn(stored.getAuthor());
         when(mergeRequestDiscussionRepository.findByMergeRequestIdAndGitlabDiscussionId(9042L, "discussion-123"))
                 .thenReturn(Optional.of(stored.getDiscussion()));
 
@@ -101,7 +101,7 @@ class MergeRequestCommentServiceTest {
         MergeRequestCommentEntity stored = createMergeRequestComment();
         MergeRequestEntity request = stored.getMergeRequest();
         when(mergeRequestService.getMergeRequest(9042L)).thenReturn(request);
-        when(gitLabUserService.findOrCreateAuthor(data.author())).thenReturn(stored.getAuthor());
+        when(gitLabUserService.findOrCreateUser(data.author())).thenReturn(stored.getAuthor());
         when(mergeRequestDiscussionRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
         // When
@@ -196,7 +196,7 @@ class MergeRequestCommentServiceTest {
                 "Fix validation",
                 Instant.EPOCH,
                 new CreateMergeRequestCommentData.MergeRequestData(9042L, 123L, 42L),
-                new AuthorData(2L, "Reviewer", null),
+                new UserData(2L, "Reviewer", null),
                 new CreateMergeRequestCommentData.DiffData(
                         "src/main/java/UserService.java",
                         10,
