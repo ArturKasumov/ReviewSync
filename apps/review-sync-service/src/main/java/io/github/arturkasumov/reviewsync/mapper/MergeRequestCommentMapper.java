@@ -3,7 +3,7 @@ package io.github.arturkasumov.reviewsync.mapper;
 import io.github.arturkasumov.reviewsync.domain.GitLabUserEntity;
 import io.github.arturkasumov.reviewsync.domain.MergeRequestCommentEntity;
 import io.github.arturkasumov.reviewsync.domain.MergeRequestDiscussionEntity;
-import io.github.arturkasumov.reviewsync.dto.AuthorData;
+import io.github.arturkasumov.reviewsync.dto.UserData;
 import io.github.arturkasumov.reviewsync.dto.CreateMergeRequestCommentData;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabNoteWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestCommentResponse;
@@ -29,7 +29,7 @@ public class MergeRequestCommentMapper {
                         payload.project().projectId(),
                         payload.mergeRequest().mergeRequestNumber()
                 ),
-                new AuthorData(
+                new UserData(
                         note.authorId(),
                         payload.user().name(),
                         payload.user().avatarUrl()

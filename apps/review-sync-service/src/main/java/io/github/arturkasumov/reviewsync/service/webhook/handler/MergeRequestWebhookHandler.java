@@ -29,6 +29,14 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
             case OPEN -> mergeRequestService.openMergeRequest(mergeRequestMapper.toOpenMergeRequestData(payload));
             case CLOSE -> mergeRequestService.closeMergeRequest(attributes.id());
             case MERGE -> mergeRequestService.mergeMergeRequest(attributes.id());
+            case UPDATE, APPROVAL, APPROVED, UNAPPROVAL, UNAPPROVED -> {
+                if (payload.reviewers() != null) {
+                    mergeRequestService.updateReviewers(
+                            payload.project().projectId(), attributes.id(),
+                            mergeRequestMapper.toReviewerData(payload.reviewers())
+                    );
+                }
+            }
             default -> {
                 // Ignore unsupported actions.
             }
