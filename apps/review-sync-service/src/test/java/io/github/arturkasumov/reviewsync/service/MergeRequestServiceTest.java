@@ -1,13 +1,17 @@
 package io.github.arturkasumov.reviewsync.service;
 
+import io.github.arturkasumov.reviewsync.dto.MergeRequestCommentAuthor;
 import io.github.arturkasumov.reviewsync.config.GitLabWebhookProperties;
 import io.github.arturkasumov.reviewsync.domain.*;
-import io.github.arturkasumov.reviewsync.dto.AuthorData;
+import io.github.arturkasumov.reviewsync.dto.UserData;
 import io.github.arturkasumov.reviewsync.dto.OpenMergeRequestData;
+import io.github.arturkasumov.reviewsync.dto.ProjectData;
 import io.github.arturkasumov.reviewsync.dto.event.MergeRequestStatusChangedEvent;
+import io.github.arturkasumov.reviewsync.dto.ReviewerData;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestPageResponse;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestResponse;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
+import io.github.arturkasumov.reviewsync.enums.ReviewerState;
 import io.github.arturkasumov.reviewsync.exception.MergeRequestNotFoundException;
 import io.github.arturkasumov.reviewsync.mapper.MergeRequestMapper;
 import io.github.arturkasumov.reviewsync.repository.GitLabUserRepository;
@@ -98,6 +102,80 @@ class MergeRequestServiceTest {
 
         // Then
         assertThat(result).isSameAs(request);
+    }
+
+    @Test
+    void shouldExposeReviewStatesAndCommentsForThisMergeRequest() {
+        // Given
+        MergeRequestEntity request = new MergeRequestEntity();
+        request.setAuthor(new GitLabUserEntity(1L, "Anna", null));
+        request.setId(ID);
+        request.getReviewers().put(new GitLabUserEntity(4L, "Max", null), ReviewerState.REVIEW_STARTED);
+        request.getReviewers().put(new GitLabUserEntity(3L, "Sam", null), ReviewerState.APPROVED);
+        request.getReviewers().put(new GitLabUserEntity(2L, "Leo", null), ReviewerState.REQUESTED_CHANGES);
+
+        // When
+        var response = new MergeRequestMapper().toMergeRequestResponse(
+                request,
+                Set.of(
+                        new MergeRequestCommentAuthor(ID, 4L), new MergeRequestCommentAuthor(ID + 1, 2L),
+                        new MergeRequestCommentAuthor(ID, 3L)
+                )
+        );
+
+        // Then
+        assertThat(response.reviewers()).containsExactly(
+                new MergeRequestResponse.ReviewerResponse(2L, "Leo", null, ReviewerState.REQUESTED_CHANGES, false),
+                new MergeRequestResponse.ReviewerResponse(3L, "Sam", null, ReviewerState.APPROVED, true),
+                new MergeRequestResponse.ReviewerResponse(4L, "Max", null, ReviewerState.REVIEW_STARTED, true)
+        );
+    }
+
+    @Test
+    void shouldReplaceReviewersWithoutChangingExistingProfiles() {
+        // Given
+        MergeRequestEntity request = new MergeRequestEntity();
+        request.setProjectId(PROJECT_ID);
+        request.getReviewers().put(new GitLabUserEntity(2L, "Leo", null), ReviewerState.APPROVED);
+        GitLabUserEntity user = new GitLabUserEntity(3L, "Sam", null);
+        when(mergeRequestRepository.findById(ID)).thenReturn(Optional.of(request));
+        when(gitLabUserRepository.findById(3L)).thenReturn(Optional.of(user));
+        ReviewerData reviewer = new ReviewerData(new UserData(3L, "Sam Lee", AUTHOR_AVATAR_URL), null);
+
+        // When
+        sut.updateReviewers(PROJECT_ID, ID, List.of(reviewer));
+        sut.updateReviewers(PROJECT_ID, ID, List.of(reviewer));
+
+        // Then
+        assertThat(request.getReviewers()).containsExactlyEntriesOf(Map.of(user, ReviewerState.UNREVIEWED));
+        assertThat(user.getName()).isEqualTo("Sam");
+        assertThat(user.getAvatarUrl()).isNull();
+        verify(eventPublisher).publishEvent(any(MergeRequestStatusChangedEvent.class));
+    }
+
+    @Test
+    void shouldPublishOnlyForReviewerStateChanges() {
+        // Given
+        MergeRequestEntity request = new MergeRequestEntity();
+        request.setProjectId(PROJECT_ID);
+        GitLabUserEntity user = new GitLabUserEntity(3L, "Sam", AUTHOR_AVATAR_URL);
+        request.getReviewers().put(user, ReviewerState.UNREVIEWED);
+        when(mergeRequestRepository.findById(ID)).thenReturn(Optional.of(request));
+        when(gitLabUserRepository.findById(3L)).thenReturn(Optional.of(user));
+
+        // When
+        sut.updateReviewers(
+                PROJECT_ID, ID, List.of(new ReviewerData(new UserData(3L, "Sam Lee", null), ReviewerState.UNREVIEWED))
+        );
+        sut.updateReviewers(
+                PROJECT_ID, ID, List.of(new ReviewerData(new UserData(3L, "Sam Lee", null), ReviewerState.APPROVED))
+        );
+
+        // Then
+        assertThat(request.getReviewers()).containsEntry(user, ReviewerState.APPROVED);
+        assertThat(user.getName()).isEqualTo("Sam");
+        assertThat(user.getAvatarUrl()).isEqualTo(AUTHOR_AVATAR_URL);
+        verify(eventPublisher).publishEvent(any(MergeRequestStatusChangedEvent.class));
     }
 
     @Nested
@@ -264,12 +342,14 @@ class MergeRequestServiceTest {
                             new MergeRequestResponse(
                                     ID,
                                     PROJECT_ID,
+                                    "ReviewSync",
                                     MERGE_REQUEST_NUMBER,
                                     TITLE,
                                     URL,
                                     AUTHOR_NAME,
                                     AUTHOR_AVATAR_URL,
-                                    OPEN
+                                    OPEN,
+                                    List.of()
                             )
                     );
 
@@ -359,15 +439,18 @@ class MergeRequestServiceTest {
                 MERGE_REQUEST_NUMBER,
                 TITLE,
                 URL,
-                new OpenMergeRequestData.ProjectData(PROJECT_ID, "Demo", URL),
-                new AuthorData(55L, AUTHOR_NAME, AUTHOR_AVATAR_URL)
+                new ProjectData(PROJECT_ID, "Demo", URL),
+                new UserData(55L, AUTHOR_NAME, AUTHOR_AVATAR_URL),
+                List.of()
         );
     }
 
     private MergeRequestEntity createMergeRequest(GitLabMergeRequestStatus status) {
         MergeRequestEntity mergeRequest = mock(MergeRequestEntity.class, RETURNS_DEEP_STUBS);
 
+        when(mergeRequest.getReviewers()).thenReturn(Map.of());
         when(mergeRequest.getProjectId()).thenReturn(PROJECT_ID);
+        when(mergeRequest.getProject().getName()).thenReturn("ReviewSync");
         when(mergeRequest.getId()).thenReturn(ID);
         when(mergeRequest.getMergeRequestNumber()).thenReturn(MERGE_REQUEST_NUMBER);
         when(mergeRequest.getTitle()).thenReturn(TITLE);
