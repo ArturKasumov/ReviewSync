@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { groupComments } from '../lib/groupComments'
 import { useMergeRequestComments } from '../model/useMergeRequestComments'
 import type { MergeRequestComment } from '@/entities/merge-request'
@@ -11,29 +12,25 @@ interface MergeRequestCommentsProps {
   revision: number
 }
 
-const commentDateFormat = new Intl.DateTimeFormat('ru-RU', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
-
 export function MergeRequestComments({ projectId, mergeRequestNumber, revision }: MergeRequestCommentsProps) {
+  const { t } = useTranslation()
   const { comments, hasError, retry } = useMergeRequestComments(projectId, mergeRequestNumber, revision)
 
   return (
-    <section className={styles['comment-panel']} aria-label={`Комментарии к MR !${mergeRequestNumber}`}>
+    <section className={styles['comment-panel']} aria-label={t('comments.label', { number: mergeRequestNumber })}>
       <header className={styles['comment-panel-header']}>
-        <h2>Комментарии</h2>
+        <h2>{t('comments.heading')}</h2>
         {comments && <span className={styles['comment-count']}>{comments.length}</span>}
       </header>
 
       {hasError && (
         <div className={styles['comment-message']} role="alert">
-          <span>Не удалось загрузить комментарии.</span>
-          <button type="button" className={buttonStyles['secondary-button']} onClick={retry}>Повторить</button>
+          <span>{t('comments.error')}</span>
+          <button type="button" className={buttonStyles['secondary-button']} onClick={retry}>{t('retry')}</button>
         </div>
       )}
-      {!comments && !hasError && <p className={styles['comment-message']} role="status">Загрузка комментариев…</p>}
-      {comments?.length === 0 && !hasError && <p className={styles['comment-message']}>Комментариев пока нет.</p>}
+      {!comments && !hasError && <p className={styles['comment-message']} role="status">{t('comments.loading')}</p>}
+      {comments?.length === 0 && !hasError && <p className={styles['comment-message']}>{t('comments.empty')}</p>}
 
       {comments && comments.length > 0 && (
         <ul className={styles['comment-list']}>
@@ -41,7 +38,7 @@ export function MergeRequestComments({ projectId, mergeRequestNumber, revision }
             <li className={styles['comment-thread']} key={thread[0].noteId}>
               <CommentItem note={thread[0]} />
               {thread.length > 1 && (
-                <ul className={styles['comment-replies']} aria-label="Ответы">
+                <ul className={styles['comment-replies']} aria-label={t('comments.replies')}>
                   {thread.slice(1).map((note) => (
                     <li key={note.noteId}><CommentItem note={note} /></li>
                   ))}
@@ -56,8 +53,14 @@ export function MergeRequestComments({ projectId, mergeRequestNumber, revision }
 }
 
 function CommentItem({ note }: { note: MergeRequestComment }) {
+  const { i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage ?? 'en'
+  const commentDateFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
   const initials = note.authorName.trim().split(/\s+/).slice(0, 2)
-    .map((part) => Array.from(part)[0]?.toLocaleUpperCase('ru-RU') ?? '').join()
+    .map((part) => Array.from(part)[0]?.toLocaleUpperCase(locale) ?? '').join()
 
   return (
     <article className={styles['comment-item']}>

@@ -1,0 +1,65 @@
+{
+  "language": "Language",
+  "connection": {
+    "connecting": "Connecting",
+    "connected": "Connected",
+    "reconnecting": "Reconnecting"
+  },
+  "board": {
+    "heading": "Review board",
+    "status": "Merge request status",
+    "tabs": {
+      "OPEN": "Open",
+      "CLOSE": "Closed",
+      "MERGE": "Merged"
+    }
+  },
+  "list": {
+    "error": "Could not load merge requests.",
+    "loading": "Loading merge requests…",
+    "empty": {
+      "OPEN": "No open merge requests yet",
+      "CLOSE": "No closed merge requests yet",
+      "MERGE": "No merged merge requests yet"
+    }
+  },
+  "pagination": {
+    "label": "Merge request pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}}"
+  },
+  "table": {
+    "mergeRequest": "Merge request",
+    "reviewers": "Reviewers",
+    "unassigned": "Not assigned",
+    "unknownStatus": "Unknown status",
+    "unknownAuthor": "Not specified",
+    "project": "project {{projectId}}",
+    "commentsLabel": "Comments on MR !{{number}}, {{projectLabel}}",
+    "gitLabLink": "Merge request !{{number}}, {{projectLabel}}, GitLab, new tab",
+    "reviewStates": {
+      "commented": "Commented",
+      "approved": "Approved",
+      "review_started": "Reviewing",
+      "requested_changes": "Requested changes",
+      "unreviewed": "Not started",
+      "reviewed": "Reviewed",
+      "unapproved": "Revoked approval",
+      "review_failed": "Review failed"
+    }
+  },
+  "comments": {
+    "heading": "Comments",
+    "label": "Comments on MR !{{number}}",
+    "error": "Could not load comments.",
+    "loading": "Loading comments…",
+    "empty": "No comments yet.",
+    "replies": "Replies",
+    "changedCode": "Changed code",
+    "diff": "Code changes",
+    "commentLine": "Commented line",
+    "diffUnavailable": "Changes for this line are unavailable."
+  },
+  "retry": "Retry"
+}

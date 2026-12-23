@@ -1,0 +1,65 @@
+{
+  "language": "Язык",
+  "connection": {
+    "connecting": "Подключение",
+    "connected": "Подключено",
+    "reconnecting": "Переподключение"
+  },
+  "board": {
+    "heading": "Доска ревью",
+    "status": "Статус запроса",
+    "tabs": {
+      "OPEN": "Открытые",
+      "CLOSE": "Закрытые",
+      "MERGE": "Слитые"
+    }
+  },
+  "list": {
+    "error": "Не удалось загрузить запросы.",
+    "loading": "Загрузка запросов…",
+    "empty": {
+      "OPEN": "Открытых запросов пока нет",
+      "CLOSE": "Закрытых запросов пока нет",
+      "MERGE": "Слитых запросов пока нет"
+    }
+  },
+  "pagination": {
+    "label": "Страницы запросов",
+    "previous": "Назад",
+    "next": "Далее",
+    "page": "Страница {{page}}"
+  },
+  "table": {
+    "mergeRequest": "Мерж-реквест",
+    "reviewers": "Ревьюеры",
+    "unassigned": "Не назначены",
+    "unknownStatus": "Статус неизвестен",
+    "unknownAuthor": "Не указан",
+    "project": "проект {{projectId}}",
+    "commentsLabel": "Комментарии к MR !{{number}}, {{projectLabel}}",
+    "gitLabLink": "Запрос !{{number}}, {{projectLabel}}, GitLab, новая вкладка",
+    "reviewStates": {
+      "commented": "Оставил комментарии",
+      "approved": "Одобрил",
+      "review_started": "Смотрит",
+      "requested_changes": "Запросил изменения",
+      "unreviewed": "Не начал",
+      "reviewed": "Завершил ревью",
+      "unapproved": "Отозвал одобрение",
+      "review_failed": "Ошибка ревью"
+    }
+  },
+  "comments": {
+    "heading": "Комментарии",
+    "label": "Комментарии к MR !{{number}}",
+    "error": "Не удалось загрузить комментарии.",
+    "loading": "Загрузка комментариев…",
+    "empty": "Комментариев пока нет.",
+    "replies": "Ответы",
+    "changedCode": "Изменённый код",
+    "diff": "Фрагмент изменений",
+    "commentLine": "Строка комментария",
+    "diffUnavailable": "Текст изменений для этой строки недоступен."
+  },
+  "retry": "Повторить"
+}
