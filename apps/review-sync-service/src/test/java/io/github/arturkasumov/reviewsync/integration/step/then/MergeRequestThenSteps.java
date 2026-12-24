@@ -10,7 +10,7 @@ public class MergeRequestThenSteps extends AbstractCucumberSteps {
     private final MergeRequestScenarioContext scenario;
 
     public MergeRequestThenSteps(RestTestClient restTestClient,
-            MergeRequestScenarioContext scenario) {
+                                 MergeRequestScenarioContext scenario) {
         super(restTestClient);
         this.scenario = scenario;
     }
