@@ -4,6 +4,8 @@ import { changeLanguage } from '@/shared/i18n'
 import { isSupportedLanguage, languages } from '@/shared/i18n/language'
 import styles from './LanguageSwitcher.module.css'
 
+const languageCodes = { en: 'EN', uk: 'UA', ru: 'RU' }
+
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? 'en'
@@ -64,7 +66,7 @@ export function LanguageSwitcher() {
             setOpen(true)
           }
         }}>
-        <span lang={selected}>{languages[selected]}</span>
+        <span>{languageCodes[selected]}</span>
         <span className={styles.chevron} aria-hidden="true" />
       </button>
 
