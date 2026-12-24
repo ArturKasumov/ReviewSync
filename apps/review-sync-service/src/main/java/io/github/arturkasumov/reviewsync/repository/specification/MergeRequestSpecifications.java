@@ -28,13 +28,11 @@ public final class MergeRequestSpecifications {
     );
 
     public static Specification<MergeRequestEntity> belongsToProjects(Set<Long> projectIds) {
-        return (root, query, criteriaBuilder) ->
-                root.get(MergeRequestEntity.Fields.projectId).in(projectIds);
+        return (root, query, criteriaBuilder) -> root.get(MergeRequestEntity.Fields.projectId).in(projectIds);
     }
 
     public static Specification<MergeRequestEntity> hasStatus(GitLabMergeRequestStatus status) {
-        return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get(MergeRequestEntity.Fields.status), status);
+        return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get(MergeRequestEntity.Fields.status), status);
     }
 
     public static Specification<MergeRequestEntity> authoredBy(Long authorId) {
@@ -42,8 +40,8 @@ public final class MergeRequestSpecifications {
             return Specification.unrestricted();
         }
 
-        return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get(MergeRequestEntity.Fields.author).get(GitLabUserEntity.Fields.id), authorId);
+        return (root, query, criteriaBuilder) -> criteriaBuilder
+                .equal(root.get(MergeRequestEntity.Fields.author).get(GitLabUserEntity.Fields.id), authorId);
     }
 
     public static Specification<MergeRequestEntity> awaitingReviewBy(Long reviewerId) {
