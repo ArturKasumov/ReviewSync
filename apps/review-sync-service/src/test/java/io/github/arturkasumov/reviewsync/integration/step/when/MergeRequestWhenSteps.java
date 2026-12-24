@@ -20,8 +20,8 @@ public class MergeRequestWhenSteps extends AbstractCucumberSteps {
     private final String signingToken;
 
     public MergeRequestWhenSteps(RestTestClient restTestClient,
-            MergeRequestScenarioContext scenario,
-            GitLabWebhookProperties gitLab) {
+                                 MergeRequestScenarioContext scenario,
+                                 GitLabWebhookProperties gitLab) {
         super(restTestClient);
         this.scenario = scenario;
         this.signingToken = gitLab.signingTokens().get(PROJECT_ID);
