@@ -1,11 +1,11 @@
 .topbar {
-  color: #f7faff;
+  color: var(--header-text);
   background:
-    linear-gradient(#4fa8e01a 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(90deg, #4fa8e01a 1px, transparent 1px) 0 0 / 22px 22px,
-    radial-gradient(ellipse 150px 78px at max(65px, calc((100% - 940px) / 2)) center, #0c3f42, transparent),
-    #061526;
-  border-bottom: 1px solid #17334c;
+    linear-gradient(var(--header-grid) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, var(--header-grid) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(ellipse 150px 78px at max(65px, calc((100% - 940px) / 2)) center, var(--header-glow), transparent),
+    var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
 }
 
 .topbar-inner {
@@ -37,8 +37,8 @@
 }
 
 .brand-check {
-  fill: #69f5aa;
-  filter: drop-shadow(0 0 8px #42ecab80);
+  fill: var(--brand-check);
+  filter: drop-shadow(0 0 8px var(--brand-check-glow));
 }
 
 .header-actions {
@@ -54,10 +54,10 @@
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  border: 1px solid #36536e;
+  border: 1px solid var(--header-control-border);
   border-radius: 6px;
-  background: #0c2034;
-  color: #e0e7f6;
+  background: var(--header-control-bg);
+  color: var(--header-control-text);
   font-size: .81rem;
 }
 
@@ -65,12 +65,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a7b9e4;
+  background: var(--header-indicator);
 }
 
-.connection--connected .connection-dot { background: #71deb1; }
+.connection--connected .connection-dot { background: var(--header-connected); }
 
-.connection--reconnecting .connection-dot { background: #f3bb61; }
+.connection--reconnecting .connection-dot { background: var(--header-reconnecting); }
 
 @media (max-width: 420px) {
   .topbar-inner { min-height: 76px; gap: 8px 12px; }
@@ -85,11 +85,12 @@
 }
 
 .profile select, .profile button {
+  color-scheme: dark;
   max-width: 250px;
   padding: 6px 10px;
-  border: 1px solid #36536e;
+  border: 1px solid var(--header-control-border);
   border-radius: 6px;
-  background: #0c2034;
-  color: #e0e7f6;
+  background: var(--header-control-bg);
+  color: var(--header-control-text);
   font: inherit;
 }

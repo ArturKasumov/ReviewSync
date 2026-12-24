@@ -3,11 +3,11 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--accent);
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 
-.secondary-button:hover:not(:disabled) { background: #edf1fc; }
+.secondary-button:hover:not(:disabled) { background: var(--accent-surface); }
 
 .secondary-button:disabled {
   color: var(--muted);

@@ -1,5 +1,11 @@
 {
   "language": "Language",
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "connection": {
     "connecting": "Connecting",
     "connected": "Connected",

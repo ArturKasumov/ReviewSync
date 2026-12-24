@@ -1,9 +1,9 @@
 .comment-diff {
   margin: 9px 0;
-  border: 1px solid #dfe5ef;
+  border: 1px solid var(--border);
   border-radius: 7px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
 }
 
 .comment-diff-heading {
@@ -13,8 +13,8 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   padding: 9px 11px;
-  background: #f7f9fd;
-  color: #344258;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   font-size: .76rem;
   font-family: ui-monospace, Consolas, monospace;
 }
@@ -25,28 +25,28 @@
 .comment-diff-scroll {
   overflow: auto;
   max-height: 290px;
-  border-top: 1px solid #dfe5ef;
+  border-top: 1px solid var(--border);
   font: .76rem/1.6 ui-monospace, Consolas, monospace;
 }
 
 .comment-diff-hunk {
   padding: 4px 10px;
-  background: #edf2fc;
-  color: #53678d;
+  background: var(--diff-hunk-bg);
+  color: var(--diff-hunk-text);
   white-space: pre;
 }
 
 .comment-diff-lines { min-width: max-content; }
 .comment-diff-line { display: grid; grid-template-columns: 46px 46px minmax(0, 1fr); min-height: 23px; }
-.comment-diff-line.added { background: #eaf8ef; color: #185a36; }
-.comment-diff-line.removed { background: #fcebed; color: #982633; }
-.comment-diff-line.context { color: #39465b; }
+.comment-diff-line.added { background: var(--diff-added-bg); color: var(--diff-added-text); }
+.comment-diff-line.removed { background: var(--diff-removed-bg); color: var(--diff-removed-text); }
+.comment-diff-line.context { color: var(--diff-context-text); }
 
 .comment-diff-number {
   text-align: right;
   padding: 2px 7px;
-  color: #66758a;
-  border-right: 1px solid #d7e0eb;
+  color: var(--diff-number-text);
+  border-right: 1px solid var(--diff-number-border);
   user-select: none;
 }
 
@@ -58,12 +58,12 @@
 }
 
 .comment-diff-target {
-  box-shadow: inset 3px 0 #3757b2;
-  outline: 1px solid #9bb1e6;
+  box-shadow: inset 3px 0 var(--accent);
+  outline: 1px solid var(--diff-target-border);
   outline-offset: -1px;
 }
 
-.comment-diff-target .comment-diff-number { color: #3757b2; font-weight: 700; }
+.comment-diff-target .comment-diff-number { color: var(--accent); font-weight: 700; }
 
 .comment-diff-unavailable {
   color: var(--muted);
