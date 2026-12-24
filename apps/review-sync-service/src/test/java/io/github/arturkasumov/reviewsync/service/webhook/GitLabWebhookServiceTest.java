@@ -1,6 +1,7 @@
 package io.github.arturkasumov.reviewsync.service.webhook;
 
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
+import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
 import io.github.arturkasumov.reviewsync.exception.MissingWebhookHandlerException;
 import io.github.arturkasumov.reviewsync.service.webhook.handler.GitLabWebhookHandler;
 import org.junit.jupiter.api.Nested;
@@ -21,7 +22,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class GitLabWebhookServiceTest {
 
-    private static final String MERGE_REQUEST = "merge_request";
+    private static final String MERGE_REQUEST = GitLabWebhookObjectKind.MERGE_REQUEST.getValue();
 
     @Mock
     private GitLabWebhookHandlerRegistry webhookHandlerRegistry;

@@ -1,5 +1,6 @@
 package io.github.arturkasumov.reviewsync.service.webhook;
 
+import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
 import io.github.arturkasumov.reviewsync.service.webhook.handler.GitLabWebhookHandler;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -14,8 +15,6 @@ import static org.mockito.Mockito.when;
 
 class GitLabWebhookHandlerRegistryTest {
 
-    private static final String MERGE_REQUEST = "merge_request";
-    private static final String COMMENT = "note";
     private static final String UNKNOWN = "unknown";
 
     @Nested
@@ -24,8 +23,8 @@ class GitLabWebhookHandlerRegistryTest {
         @Test
         void shouldRegisterMultipleHandlers() {
             // Given
-            GitLabWebhookHandler mergeRequestHandler = createHandler(MERGE_REQUEST);
-            GitLabWebhookHandler commentHandler = createHandler(COMMENT);
+            GitLabWebhookHandler mergeRequestHandler = createHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
+            GitLabWebhookHandler commentHandler = createHandler(GitLabWebhookObjectKind.NOTE.getValue());
 
             // When
             GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(
@@ -33,18 +32,18 @@ class GitLabWebhookHandlerRegistryTest {
             );
 
             // Then
-            assertThat(sut.getHandler(MERGE_REQUEST))
+            assertThat(sut.getHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue()))
                     .containsSame(mergeRequestHandler);
 
-            assertThat(sut.getHandler(COMMENT))
+            assertThat(sut.getHandler(GitLabWebhookObjectKind.NOTE.getValue()))
                     .containsSame(commentHandler);
         }
 
         @Test
         void shouldRejectDuplicateObjectKinds() {
             // Given
-            GitLabWebhookHandler firstHandler = createHandler(MERGE_REQUEST);
-            GitLabWebhookHandler secondHandler = createHandler(MERGE_REQUEST);
+            GitLabWebhookHandler firstHandler = createHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
+            GitLabWebhookHandler secondHandler = createHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
             List<GitLabWebhookHandler> handlers = List.of(firstHandler, secondHandler);
 
             // When / Then
@@ -70,11 +69,11 @@ class GitLabWebhookHandlerRegistryTest {
         @Test
         void shouldReturnHandlerWhenObjectKindIsRegistered() {
             // Given
-            GitLabWebhookHandler handler = createHandler(MERGE_REQUEST);
+            GitLabWebhookHandler handler = createHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
             GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of(handler));
 
             // When
-            Optional<GitLabWebhookHandler> result = sut.getHandler(MERGE_REQUEST);
+            Optional<GitLabWebhookHandler> result = sut.getHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
 
             // Then
             assertThat(result).containsSame(handler);
@@ -83,7 +82,7 @@ class GitLabWebhookHandlerRegistryTest {
         @Test
         void shouldReturnEmptyWhenObjectKindIsNotRegistered() {
             // Given
-            GitLabWebhookHandler handler = createHandler(MERGE_REQUEST);
+            GitLabWebhookHandler handler = createHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
             GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of(handler));
 
             // When
@@ -99,7 +98,7 @@ class GitLabWebhookHandlerRegistryTest {
             GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of());
 
             // When
-            Optional<GitLabWebhookHandler> result = sut.getHandler(MERGE_REQUEST);
+            Optional<GitLabWebhookHandler> result = sut.getHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
 
             // Then
             assertThat(result).isEmpty();
@@ -108,7 +107,7 @@ class GitLabWebhookHandlerRegistryTest {
         @Test
         void shouldRejectNullObjectKind() {
             // Given
-            GitLabWebhookHandler handler = createHandler(MERGE_REQUEST);
+            GitLabWebhookHandler handler = createHandler(GitLabWebhookObjectKind.MERGE_REQUEST.getValue());
             GitLabWebhookHandlerRegistry sut = new GitLabWebhookHandlerRegistry(List.of(handler));
 
             // When / Then

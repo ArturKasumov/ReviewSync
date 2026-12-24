@@ -17,10 +17,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class MergeRequestCommentMapperTest {
 
-    private final MergeRequestCommentMapper mapper = new MergeRequestCommentMapper();
+    private final MergeRequestCommentMapper sut = new MergeRequestCommentMapper();
 
     @Test
-    void shouldMapCommentOnAddedLine() {
+    void shouldMapToCreateMergeRequestCommentData() {
         // Given
         Position position = new Position(
                 "src/main/java/service/UserService.java",
@@ -57,7 +57,7 @@ class MergeRequestCommentMapperTest {
         );
 
         // When
-        CreateMergeRequestCommentData comment = mapper.toCreateMergeRequestCommentData(payload);
+        CreateMergeRequestCommentData comment = sut.toCreateMergeRequestCommentData(payload);
 
         // Then
         assertThat(comment.id()).isEqualTo(50L);
@@ -84,7 +84,7 @@ class MergeRequestCommentMapperTest {
         request.setMergeRequestNumber(87L);
         MergeRequestCommentEntity comment = new MergeRequestCommentEntity(
                 84521L,
-                new MergeRequestDiscussionEntity(null, request, "c3d97fd471f210a5dc8b97a409e3bea95ee06c14"),
+                new MergeRequestDiscussionEntity(124L, request, "c3d97fd471f210a5dc8b97a409e3bea95ee06c14"),
                 new GitLabUserEntity(327L, "John Smith", null, true),
                 "Please add a unit test for this validation.",
                 Instant.parse("2026-12-18T14:32:15Z"),
@@ -96,7 +96,7 @@ class MergeRequestCommentMapperTest {
         );
 
         // When
-        MergeRequestCommentResponse response = mapper.toMergeRequestCommentResponse(comment);
+        MergeRequestCommentResponse response = sut.toMergeRequestCommentResponse(comment);
 
         // Then
         assertThat(response.noteId()).isEqualTo(comment.getId());
