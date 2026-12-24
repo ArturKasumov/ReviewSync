@@ -7,7 +7,6 @@ import java.util.Optional;
 
 public interface MergeRequestDiscussionRepository extends JpaRepository<MergeRequestDiscussionEntity, Long> {
 
-    Optional<MergeRequestDiscussionEntity> findByMergeRequestIdAndGitlabDiscussionId(
-                                                                                     Long mergeRequestId,
+    Optional<MergeRequestDiscussionEntity> findByMergeRequestIdAndGitlabDiscussionId(Long mergeRequestId,
                                                                                      String gitlabDiscussionId);
 }

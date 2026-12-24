@@ -8,6 +8,7 @@ import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabProject;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestResponse;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
@@ -33,7 +34,7 @@ public class MergeRequestMapper {
     }
 
     public List<ReviewerData> toReviewerData(List<GitLabMergeRequestWebhookPayload.Reviewer> reviewers) {
-        if (reviewers == null) {
+        if (CollectionUtils.isEmpty(reviewers)) {
             return List.of();
         }
         return reviewers.stream()
@@ -63,7 +64,7 @@ public class MergeRequestMapper {
         return new MergeRequestResponse(
                 mergeRequest.getId(),
                 mergeRequest.getProjectId(),
-                mergeRequest.getProject() == null ? null : mergeRequest.getProject().getName(),
+                mergeRequest.getProject().getName(),
                 mergeRequest.getMergeRequestNumber(),
                 mergeRequest.getTitle(),
                 mergeRequest.getUrl(),
@@ -71,7 +72,7 @@ public class MergeRequestMapper {
                 mergeRequest.getAuthor().getAvatarUrl(),
                 mergeRequest.getStatus(),
                 mergeRequest.getReviewers().keySet().stream()
-                        .sorted(Comparator.comparing(GitLabUserEntity::getId))
+                        .sorted(Comparator.comparing(GitLabUserEntity::getName))
                         .map(
                                 user -> new MergeRequestResponse.ReviewerResponse(
                                         user.getId(),

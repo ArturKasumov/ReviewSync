@@ -10,6 +10,7 @@ import io.github.arturkasumov.reviewsync.mapper.MergeRequestCommentMapper;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestCommentRepository;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestDiscussionRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -32,6 +33,14 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class MergeRequestCommentServiceTest {
+
+    private static final long MERGE_REQUEST_ID = 9042L;
+    private static final long PROJECT_ID = 123L;
+    private static final long MERGE_REQUEST_NUMBER = 42L;
+    private static final long COMMENT_ID = 1L;
+    private static final String DISCUSSION_ID = "discussion-123";
+    private static final long AUTHOR_ID = 2L;
+    private static final String AUTHOR_NAME = "Reviewer";
 
     @Mock
     private MergeRequestCommentRepository mergeRequestCommentRepository;
@@ -62,141 +71,171 @@ class MergeRequestCommentServiceTest {
         );
     }
 
-    @Test
-    void shouldSaveCommentInExistingDiscussionAndPublishEvent() {
-        // Given
-        CreateMergeRequestCommentData data = createCommentData("discussion-123");
-        MergeRequestCommentEntity stored = createMergeRequestComment();
-        when(mergeRequestService.getMergeRequest(9042L)).thenReturn(stored.getMergeRequest());
-        when(gitLabUserService.findOrCreateUser(data.author())).thenReturn(stored.getAuthor());
-        when(mergeRequestDiscussionRepository.findByMergeRequestIdAndGitlabDiscussionId(9042L, "discussion-123"))
-                .thenReturn(Optional.of(stored.getDiscussion()));
+    @Nested
+    class CreateMergeRequestComment {
 
-        // When
-        sut.createMergeRequestComment(data);
+        @Test
+        void shouldSaveCommentFromDifferentAuthorInExistingDiscussionAndPublishEvent() {
+            // Given
+            MergeRequestCommentEntity storedComment = createMergeRequestComment();
+            GitLabUserEntity newAuthor = new GitLabUserEntity(3L, "Second Reviewer", null, false);
+            CreateMergeRequestCommentData data = new CreateMergeRequestCommentData(
+                    10L,
+                    DISCUSSION_ID,
+                    "I agree with this change, but please add a test",
+                    Instant.EPOCH.plusSeconds(60),
+                    new CreateMergeRequestCommentData.MergeRequestData(MERGE_REQUEST_ID, PROJECT_ID, MERGE_REQUEST_NUMBER),
+                    new UserData(newAuthor.getId(), newAuthor.getName(), newAuthor.getAvatarUrl()),
+                    new CreateMergeRequestCommentData.DiffData("src/main/java/UserService.java", 10, 15, "- old code\n+ new code")
+            );
 
-        // Then
-        verify(mergeRequestDiscussionRepository, never()).save(any());
-        ArgumentCaptor<MergeRequestCommentEntity> saved = ArgumentCaptor.forClass(MergeRequestCommentEntity.class);
-        verify(mergeRequestCommentRepository).save(saved.capture());
-        MergeRequestCommentEntity comment = saved.getValue();
-        assertThat(comment.isNew()).isTrue();
-        assertThat(comment.getId()).isEqualTo(data.id());
-        assertThat(comment.getDiscussion()).isSameAs(stored.getDiscussion());
-        assertThat(comment.getAuthor()).isSameAs(stored.getAuthor());
-        assertThat(comment.getBody()).isEqualTo(data.body());
-        assertThat(comment.getCreatedAt()).isEqualTo(data.createdAt());
-        assertThat(comment.getFilePath()).isEqualTo(data.diff().filePath());
-        assertThat(comment.getOldLine()).isEqualTo(data.diff().oldLine());
-        assertThat(comment.getNewLine()).isEqualTo(data.diff().newLine());
-        assertThat(comment.getDiff()).isEqualTo(data.diff().text());
-        verify(eventPublisher).publishEvent(new MergeRequestCommentsChangedEvent());
+            when(mergeRequestCommentRepository.existsById(data.id())).thenReturn(false);
+            when(mergeRequestService.getMergeRequest(MERGE_REQUEST_ID)).thenReturn(storedComment.getDiscussion().getMergeRequest());
+            when(gitLabUserService.getOrCreateUser(data.author())).thenReturn(newAuthor);
+            when(mergeRequestDiscussionRepository.findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, DISCUSSION_ID))
+                    .thenReturn(Optional.of(storedComment.getDiscussion()));
+
+            // When
+            sut.createMergeRequestComment(data);
+
+            // Then
+            verify(mergeRequestDiscussionRepository, never()).save(any());
+            ArgumentCaptor<MergeRequestCommentEntity> savedCommentCaptor = ArgumentCaptor.forClass(MergeRequestCommentEntity.class);
+            verify(mergeRequestCommentRepository).save(savedCommentCaptor.capture());
+            MergeRequestCommentEntity savedComment = savedCommentCaptor.getValue();
+            assertThat(savedComment.isNew()).isTrue();
+            assertThat(savedComment.getId()).isEqualTo(data.id()).isNotEqualTo(storedComment.getId());
+            assertThat(savedComment.getDiscussion()).isSameAs(storedComment.getDiscussion());
+            assertThat(savedComment.getAuthor()).isSameAs(newAuthor);
+            assertThat(savedComment.getAuthor().getId()).isNotEqualTo(storedComment.getAuthor().getId());
+            assertThat(savedComment.getBody()).isEqualTo(data.body());
+            assertThat(savedComment.getCreatedAt()).isEqualTo(data.createdAt());
+            assertThat(savedComment.getFilePath()).isEqualTo(data.diff().filePath());
+            assertThat(savedComment.getOldLine()).isEqualTo(data.diff().oldLine());
+            assertThat(savedComment.getNewLine()).isEqualTo(data.diff().newLine());
+            assertThat(savedComment.getDiff()).isEqualTo(data.diff().text());
+            verify(eventPublisher).publishEvent(new MergeRequestCommentsChangedEvent());
+        }
+
+        @Test
+        void shouldSaveFirstCommentInNewDiscussionAndPublishEvent() {
+            // Given
+            String newDiscussionId = "new-thread";
+            CreateMergeRequestCommentData data = createCommentData(newDiscussionId);
+            MergeRequestEntity mergeRequest = new MergeRequestEntity();
+            mergeRequest.setId(MERGE_REQUEST_ID);
+            mergeRequest.setProjectId(PROJECT_ID);
+            mergeRequest.setMergeRequestNumber(MERGE_REQUEST_NUMBER);
+            GitLabUserEntity author = new GitLabUserEntity(AUTHOR_ID, AUTHOR_NAME, null, false);
+
+            when(mergeRequestCommentRepository.existsById(data.id())).thenReturn(false);
+            when(mergeRequestService.getMergeRequest(MERGE_REQUEST_ID)).thenReturn(mergeRequest);
+            when(gitLabUserService.getOrCreateUser(data.author())).thenReturn(author);
+            when(mergeRequestDiscussionRepository.findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, newDiscussionId))
+                    .thenReturn(Optional.empty());
+            when(mergeRequestDiscussionRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+            // When
+            sut.createMergeRequestComment(data);
+
+            // Then
+            verify(mergeRequestDiscussionRepository).findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, newDiscussionId);
+            ArgumentCaptor<MergeRequestDiscussionEntity> savedDiscussionCaptor = ArgumentCaptor.forClass(MergeRequestDiscussionEntity.class);
+
+            verify(mergeRequestDiscussionRepository).save(savedDiscussionCaptor.capture());
+            MergeRequestDiscussionEntity savedDiscussion = savedDiscussionCaptor.getValue();
+            assertThat(savedDiscussion.getMergeRequest()).isSameAs(mergeRequest);
+            assertThat(savedDiscussion.getGitlabDiscussionId()).isEqualTo(newDiscussionId);
+
+            verify(mergeRequestCommentRepository).save(argThat(comment -> comment.getDiscussion() == savedDiscussion));
+            verify(eventPublisher).publishEvent(new MergeRequestCommentsChangedEvent());
+        }
+
+        @Test
+        void shouldIgnoreDuplicateComment() {
+            // Given
+            CreateMergeRequestCommentData data = createCommentData(DISCUSSION_ID);
+            when(mergeRequestCommentRepository.existsById(data.id())).thenReturn(true);
+
+            // When
+            sut.createMergeRequestComment(data);
+
+            // Then
+            verify(mergeRequestCommentRepository, never()).save(any());
+            verifyNoInteractions(mergeRequestService, mergeRequestDiscussionRepository, gitLabUserService, eventPublisher);
+        }
+
+        @Test
+        void shouldRejectUnknownMergeRequest() {
+            // Given
+            CreateMergeRequestCommentData data = createCommentData(DISCUSSION_ID);
+            when(mergeRequestService.getMergeRequest(MERGE_REQUEST_ID)).thenThrow(new MergeRequestNotFoundException());
+
+            // When / Then
+            assertThatThrownBy(() -> sut.createMergeRequestComment(data)).isInstanceOf(MergeRequestNotFoundException.class);
+            verify(mergeRequestCommentRepository, never()).save(any());
+            verifyNoInteractions(mergeRequestDiscussionRepository, gitLabUserService, eventPublisher);
+        }
     }
 
-    @Test
-    void shouldCreateDiscussionWhenMissing() {
-        // Given
-        String discussionId = "new-thread";
-        CreateMergeRequestCommentData data = createCommentData(discussionId);
-        MergeRequestCommentEntity stored = createMergeRequestComment();
-        MergeRequestEntity request = stored.getMergeRequest();
-        when(mergeRequestService.getMergeRequest(9042L)).thenReturn(request);
-        when(gitLabUserService.findOrCreateUser(data.author())).thenReturn(stored.getAuthor());
-        when(mergeRequestDiscussionRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+    @Nested
+    class GetMergeRequestComments {
 
-        // When
-        sut.createMergeRequestComment(data);
+        @Test
+        void shouldReturnStoredCommentsForRequestedMergeRequest() {
+            // Given
+            MergeRequestCommentEntity comment = createMergeRequestComment();
+            when(
+                    mergeRequestCommentRepository
+                            .getAllComments(PROJECT_ID, MERGE_REQUEST_NUMBER)
+            )
+                    .thenReturn(List.of(comment));
 
-        // Then
-        verify(mergeRequestDiscussionRepository).findByMergeRequestIdAndGitlabDiscussionId(9042L, discussionId);
-        ArgumentCaptor<MergeRequestDiscussionEntity> saved = ArgumentCaptor.forClass(MergeRequestDiscussionEntity.class);
-        verify(mergeRequestDiscussionRepository).save(saved.capture());
-        assertThat(saved.getValue().getMergeRequest()).isSameAs(request);
-        assertThat(saved.getValue().getGitlabDiscussionId()).isEqualTo(discussionId);
-        verify(mergeRequestCommentRepository).save(argThat(comment -> comment.getDiscussion() == saved.getValue()));
-        verify(eventPublisher).publishEvent(new MergeRequestCommentsChangedEvent());
-    }
+            // When
+            List<MergeRequestCommentResponse> result = sut.getMergeRequestComments(PROJECT_ID, MERGE_REQUEST_NUMBER);
 
-    @Test
-    void shouldIgnoreDuplicateComment() {
-        // Given
-        CreateMergeRequestCommentData data = createCommentData("discussion-123");
-        when(mergeRequestCommentRepository.existsById(data.id())).thenReturn(true);
+            // Then
+            assertThat(result).containsExactly(
+                    new MergeRequestCommentResponse(
+                            COMMENT_ID,
+                            DISCUSSION_ID,
+                            AUTHOR_ID,
+                            AUTHOR_NAME,
+                            "Fix validation",
+                            Instant.EPOCH,
+                            "src/main/java/UserService.java",
+                            10,
+                            15,
+                            "- old code\n+ new code"
+                    )
+            );
+        }
 
-        // When
-        sut.createMergeRequestComment(data);
+        @Test
+        void shouldReturnEmptyListWhenMergeRequestHasNoComments() {
+            // Given
+            when(
+                    mergeRequestCommentRepository
+                            .getAllComments(PROJECT_ID, MERGE_REQUEST_NUMBER)
+            )
+                    .thenReturn(List.of());
 
-        // Then
-        verify(mergeRequestCommentRepository, never()).save(any());
-        verifyNoInteractions(mergeRequestService, mergeRequestDiscussionRepository, gitLabUserService, eventPublisher);
-    }
+            // When
+            List<MergeRequestCommentResponse> result = sut.getMergeRequestComments(PROJECT_ID, MERGE_REQUEST_NUMBER);
 
-    @Test
-    void shouldRejectUnknownMergeRequest() {
-        // Given
-        CreateMergeRequestCommentData data = createCommentData("discussion-123");
-        when(mergeRequestService.getMergeRequest(9042L)).thenThrow(new MergeRequestNotFoundException());
-
-        // When / Then
-        assertThatThrownBy(() -> sut.createMergeRequestComment(data)).isInstanceOf(MergeRequestNotFoundException.class);
-        verify(mergeRequestCommentRepository, never()).save(any());
-        verifyNoInteractions(mergeRequestDiscussionRepository, gitLabUserService, eventPublisher);
-    }
-
-    @Test
-    void shouldReturnStoredCommentsForRequestedMergeRequest() {
-        // Given
-        MergeRequestCommentEntity comment = createMergeRequestComment();
-        when(
-                mergeRequestCommentRepository
-                        .findComments(123L, 42L)
-        )
-                .thenReturn(List.of(comment));
-
-        // When
-        List<MergeRequestCommentResponse> result = sut.getMergeRequestComments(123L, 42L);
-
-        // Then
-        assertThat(result).containsExactly(
-                new MergeRequestCommentResponse(
-                        1L,
-                        "discussion-123",
-                        2L,
-                        "Reviewer",
-                        "Fix validation",
-                        Instant.EPOCH,
-                        "src/main/java/UserService.java",
-                        10,
-                        15,
-                        "- old code\n+ new code"
-                )
-        );
-    }
-
-    @Test
-    void shouldReturnEmptyListWhenMergeRequestHasNoComments() {
-        // Given
-        when(
-                mergeRequestCommentRepository
-                        .findComments(123L, 42L)
-        )
-                .thenReturn(List.of());
-
-        // When
-        List<MergeRequestCommentResponse> result = sut.getMergeRequestComments(123L, 42L);
-
-        // Then
-        assertThat(result).isEmpty();
+            // Then
+            assertThat(result).isEmpty();
+        }
     }
 
     private CreateMergeRequestCommentData createCommentData(String discussionId) {
         return new CreateMergeRequestCommentData(
-                1L,
+                COMMENT_ID,
                 discussionId,
                 "Fix validation",
                 Instant.EPOCH,
-                new CreateMergeRequestCommentData.MergeRequestData(9042L, 123L, 42L),
-                new UserData(2L, "Reviewer", null),
+                new CreateMergeRequestCommentData.MergeRequestData(MERGE_REQUEST_ID, PROJECT_ID, MERGE_REQUEST_NUMBER),
+                new UserData(AUTHOR_ID, AUTHOR_NAME, null),
                 new CreateMergeRequestCommentData.DiffData(
                         "src/main/java/UserService.java",
                         10,
@@ -208,13 +247,13 @@ class MergeRequestCommentServiceTest {
 
     private MergeRequestCommentEntity createMergeRequestComment() {
         MergeRequestEntity request = new MergeRequestEntity();
-        request.setId(9042L);
-        request.setProjectId(123L);
-        request.setMergeRequestNumber(42L);
+        request.setId(MERGE_REQUEST_ID);
+        request.setProjectId(PROJECT_ID);
+        request.setMergeRequestNumber(MERGE_REQUEST_NUMBER);
         return new MergeRequestCommentEntity(
-                1L,
-                new MergeRequestDiscussionEntity(null, request, "discussion-123"),
-                new GitLabUserEntity(2L, "Reviewer", null, true),
+                COMMENT_ID,
+                new MergeRequestDiscussionEntity(1L, request, DISCUSSION_ID),
+                new GitLabUserEntity(AUTHOR_ID, AUTHOR_NAME, null, false),
                 "Fix validation",
                 Instant.EPOCH,
                 "src/main/java/UserService.java",

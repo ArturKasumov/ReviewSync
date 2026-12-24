@@ -11,12 +11,14 @@ import io.github.arturkasumov.reviewsync.mapper.MergeRequestCommentMapper;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestCommentRepository;
 import io.github.arturkasumov.reviewsync.repository.MergeRequestDiscussionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MergeRequestCommentService {
@@ -31,11 +33,12 @@ public class MergeRequestCommentService {
     @Transactional
     public void createMergeRequestComment(CreateMergeRequestCommentData data) {
         if (mergeRequestCommentRepository.existsById(data.id())) {
+            log.warn("Merge request comment already exists: {}", data.id());
             return;
         }
 
         MergeRequestEntity mergeRequest = mergeRequestService.getMergeRequest(data.mergeRequest().id());
-        GitLabUserEntity author = gitLabUserService.findOrCreateUser(data.author());
+        GitLabUserEntity author = gitLabUserService.getOrCreateUser(data.author());
         MergeRequestDiscussionEntity discussion = findOrCreateDiscussion(mergeRequest, data.discussionId());
         MergeRequestCommentEntity comment = mergeRequestCommentMapper.toMergeRequestComment(data, discussion, author);
         mergeRequestCommentRepository.save(comment);
@@ -53,7 +56,7 @@ public class MergeRequestCommentService {
 
     @Transactional(readOnly = true)
     public List<MergeRequestCommentResponse> getMergeRequestComments(long projectId, long mergeRequestNumber) {
-        return mergeRequestCommentRepository.findComments(projectId, mergeRequestNumber)
+        return mergeRequestCommentRepository.getAllComments(projectId, mergeRequestNumber)
                 .stream()
                 .map(mergeRequestCommentMapper::toMergeRequestCommentResponse)
                 .toList();

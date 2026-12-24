@@ -2,11 +2,17 @@ package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
+import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
 import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
 import io.github.arturkasumov.reviewsync.mapper.MergeRequestMapper;
 import io.github.arturkasumov.reviewsync.service.MergeRequestService;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
+
+import java.util.EnumSet;
+
+import static io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus.*;
 
 @Component
 @RequiredArgsConstructor
@@ -29,14 +35,13 @@ public class MergeRequestWebhookHandler implements GitLabWebhookHandler {
             case OPEN -> mergeRequestService.openMergeRequest(mergeRequestMapper.toOpenMergeRequestData(payload));
             case CLOSE -> mergeRequestService.closeMergeRequest(attributes.id());
             case MERGE -> mergeRequestService.mergeMergeRequest(attributes.id());
-            case UPDATE, APPROVAL, APPROVED, UNAPPROVAL, UNAPPROVED -> {
-                if (payload.reviewers() != null) {
+            case GitLabMergeRequestStatus action
+                    when EnumSet.of(APPROVAL, APPROVED, UNAPPROVAL, UNAPPROVED).contains(action)
+                    && CollectionUtils.isNotEmpty(payload.reviewers()) ->
                     mergeRequestService.updateReviewers(
-                            payload.project().projectId(), attributes.id(),
+                            attributes.id(),
                             mergeRequestMapper.toReviewerData(payload.reviewers())
                     );
-                }
-            }
             default -> {
                 // Ignore unsupported actions.
             }

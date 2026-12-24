@@ -27,7 +27,7 @@ public final class MergeRequestSpecifications {
             ReviewerState.UNKNOWN
     );
 
-    public static Specification<MergeRequestEntity> belongsToProjects(Set<Long> projectIds) {
+    public static Specification<MergeRequestEntity> inProjects(Set<Long> projectIds) {
         return (root, query, criteriaBuilder) -> root.get(MergeRequestEntity.Fields.projectId).in(projectIds);
     }
 

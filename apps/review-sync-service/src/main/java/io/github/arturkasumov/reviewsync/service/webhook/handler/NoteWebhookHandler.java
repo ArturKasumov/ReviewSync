@@ -8,8 +8,10 @@ import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
 import io.github.arturkasumov.reviewsync.mapper.MergeRequestCommentMapper;
 import io.github.arturkasumov.reviewsync.service.MergeRequestCommentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class NoteWebhookHandler implements GitLabWebhookHandler {
@@ -30,6 +32,7 @@ public class NoteWebhookHandler implements GitLabWebhookHandler {
         GitLabNoteWebhookPayload payload = (GitLabNoteWebhookPayload) event;
 
         if (!isSupportedComment(payload.objectAttributes())) {
+            log.warn("Unsupported GitLab comment received");
             return;
         }
 

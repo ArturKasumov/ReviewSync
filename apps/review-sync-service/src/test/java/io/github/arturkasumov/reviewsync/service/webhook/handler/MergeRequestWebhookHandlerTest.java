@@ -1,15 +1,15 @@
 package io.github.arturkasumov.reviewsync.service.webhook.handler;
 
-import io.github.arturkasumov.reviewsync.dto.ReviewerData;
-import io.github.arturkasumov.reviewsync.dto.UserData;
-import io.github.arturkasumov.reviewsync.enums.ReviewerState;
 import io.github.arturkasumov.reviewsync.dto.OpenMergeRequestData;
 import io.github.arturkasumov.reviewsync.dto.ProjectData;
+import io.github.arturkasumov.reviewsync.dto.ReviewerData;
+import io.github.arturkasumov.reviewsync.dto.UserData;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabMergeRequestWebhookPayload;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabProject;
 import io.github.arturkasumov.reviewsync.dto.gitlab.GitLabUser;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
 import io.github.arturkasumov.reviewsync.enums.GitLabWebhookObjectKind;
+import io.github.arturkasumov.reviewsync.enums.ReviewerState;
 import io.github.arturkasumov.reviewsync.mapper.MergeRequestMapper;
 import io.github.arturkasumov.reviewsync.service.MergeRequestService;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +41,7 @@ class MergeRequestWebhookHandlerTest {
     private static final String AUTHOR_AVATAR_URL = "https://gitlab.example.com/uploads/avatar.png";
 
     @Mock
-    private MergeRequestService mergeRequests;
+    private MergeRequestService mergeRequestService;
 
     @Mock
     private GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes attributes;
@@ -56,7 +56,7 @@ class MergeRequestWebhookHandlerTest {
 
     @BeforeEach
     void setUp() {
-        sut = new MergeRequestWebhookHandler(mergeRequests, new MergeRequestMapper());
+        sut = new MergeRequestWebhookHandler(mergeRequestService, new MergeRequestMapper());
     }
 
     @Test
@@ -72,7 +72,7 @@ class MergeRequestWebhookHandlerTest {
     class Handle {
 
         @Test
-        void shouldCloseMergeRequestUsingOnlyItsId() {
+        void shouldHandleCloseMergeRequest() {
             // Given
             when(payload.objectAttributes()).thenReturn(attributes);
             when(attributes.action()).thenReturn(GitLabMergeRequestStatus.CLOSE);
@@ -82,12 +82,12 @@ class MergeRequestWebhookHandlerTest {
             sut.handle(payload);
 
             // Then
-            verify(mergeRequests).closeMergeRequest(9012L);
-            verifyNoMoreInteractions(mergeRequests);
+            verify(mergeRequestService).closeMergeRequest(9012L);
+            verifyNoMoreInteractions(mergeRequestService);
         }
 
         @Test
-        void shouldMergeUsingOnlyItsId() {
+        void shouldHandleMergeMergeRequest() {
             // Given
             when(payload.objectAttributes()).thenReturn(attributes);
             when(attributes.action()).thenReturn(GitLabMergeRequestStatus.MERGE);
@@ -97,59 +97,14 @@ class MergeRequestWebhookHandlerTest {
             sut.handle(payload);
 
             // Then
-            verify(mergeRequests).mergeMergeRequest(9012L);
-            verifyNoMoreInteractions(mergeRequests);
-        }
-
-        @ParameterizedTest
-        @EnumSource(names = {"UPDATE", "APPROVAL", "APPROVED", "UNAPPROVAL", "UNAPPROVED"})
-        void shouldSynchronizeReviewers(GitLabMergeRequestStatus action) {
-            // Given
-            var event = eventWithReviewer(action);
-
-            // When
-            sut.handle(event);
-
-            // Then
-            var reviewer = new ReviewerData(new UserData(77L, "Leo", null), ReviewerState.REVIEW_STARTED);
-            verify(mergeRequests).updateReviewers(PROJECT_ID, 9012L, List.of(reviewer));
-            verifyNoMoreInteractions(mergeRequests);
+            verify(mergeRequestService).mergeMergeRequest(9012L);
+            verifyNoMoreInteractions(mergeRequestService);
         }
 
         @Test
-        void shouldIgnoreReopenEvenWithReviewers() {
+        void shouldHandleOpenMergeRequest() {
             // Given
-            var event = eventWithReviewer(GitLabMergeRequestStatus.REOPEN);
-
-            // When
-            sut.handle(event);
-
-            // Then
-            verifyNoInteractions(mergeRequests);
-        }
-
-        private GitLabMergeRequestWebhookPayload eventWithReviewer(GitLabMergeRequestStatus action) {
-            var project = new GitLabProject(PROJECT_ID, "Demo", URL);
-            var attributes = new GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes(
-                    action,
-                    9012L,
-                    MERGE_REQUEST_NUMBER,
-                    TITLE,
-                    URL
-            );
-            var reviewer = new GitLabMergeRequestWebhookPayload.Reviewer(77L, "Leo", null, ReviewerState.REVIEW_STARTED);
-            return new GitLabMergeRequestWebhookPayload("merge_request", project, user, List.of(reviewer), attributes);
-        }
-
-        @Test
-        void shouldOpenMergeRequestWithWebhookData() {
-            // Given
-            prepareOpenPayload();
-            when(payload.reviewers()).thenReturn(
-                    List.of(
-                            new GitLabMergeRequestWebhookPayload.Reviewer(77L, "Leo", null, ReviewerState.APPROVED)
-                    )
-            );
+            prepareOpenGitLabMergeRequestWebhookPayload();
 
             OpenMergeRequestData expectedData = new OpenMergeRequestData(
                     9012L,
@@ -158,64 +113,62 @@ class MergeRequestWebhookHandlerTest {
                     URL,
                     new ProjectData(PROJECT_ID, "Demo", URL),
                     new UserData(55L, AUTHOR_NAME, AUTHOR_AVATAR_URL),
-                    List.of(new ReviewerData(new UserData(77L, "Leo", null), ReviewerState.APPROVED))
+                    List.of()
             );
 
             // When
             sut.handle(payload);
 
             // Then
-            verify(mergeRequests).openMergeRequest(expectedData);
+            verify(mergeRequestService).openMergeRequest(expectedData);
         }
 
-        @Test
-        void shouldClearReviewersWhenReviewersListIsEmpty() {
+        @ParameterizedTest
+        @EnumSource(names = {"APPROVAL", "APPROVED", "UNAPPROVAL", "UNAPPROVED"})
+        void shouldSynchronizeReviewers(GitLabMergeRequestStatus action) {
             // Given
-            var project = new GitLabProject(PROJECT_ID, "Demo", URL);
-            var update = new GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes(
-                    GitLabMergeRequestStatus.UPDATE,
-                    9012L,
-                    MERGE_REQUEST_NUMBER,
-                    TITLE,
-                    URL
+            var event = new GitLabMergeRequestWebhookPayload(
+                    GitLabWebhookObjectKind.MERGE_REQUEST.getValue(),
+                    new GitLabProject(PROJECT_ID, "Demo", URL),
+                    new GitLabUser(55L, AUTHOR_NAME, AUTHOR_AVATAR_URL),
+                    List.of(new GitLabMergeRequestWebhookPayload.Reviewer(77L, "Leo", null, ReviewerState.REVIEW_STARTED)),
+                    new GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes(
+                            action, 9012L, MERGE_REQUEST_NUMBER, TITLE, URL
+                    )
             );
-            var event = new GitLabMergeRequestWebhookPayload("merge_request", project, user, List.of(), update);
 
             // When
             sut.handle(event);
 
             // Then
-            verify(mergeRequests).updateReviewers(PROJECT_ID, 9012L, List.of());
+            var reviewer = new ReviewerData(new UserData(77L, "Leo", null), ReviewerState.REVIEW_STARTED);
+            verify(mergeRequestService).updateReviewers(9012L, List.of(reviewer));
+            verifyNoMoreInteractions(mergeRequestService);
         }
 
         @ParameterizedTest
-        @EnumSource(
-                value = GitLabMergeRequestStatus.class,
-                names = {"OPEN", "CLOSE", "MERGE"},
-                mode = EnumSource.Mode.EXCLUDE
-        )
-        void shouldIgnoreActionsWithoutReviewerData(GitLabMergeRequestStatus action) {
+        @EnumSource(names = {"REOPEN", "UPDATE", "UNKNOWN"})
+        void shouldIgnoreUnsupportedActions(GitLabMergeRequestStatus action) {
             // Given
             when(payload.objectAttributes()).thenReturn(attributes);
             when(attributes.action()).thenReturn(action);
-            lenient().when(payload.reviewers()).thenReturn(null);
 
             // When
             sut.handle(payload);
 
             // Then
-            verifyNoInteractions(mergeRequests);
+            verifyNoInteractions(mergeRequestService);
         }
 
         @Test
-        void shouldPropagateExceptionWhenOpeningFails() {
+        void shouldPropagateExceptionWhenOpenMergeRequestFails() {
             // Given
-            prepareOpenPayload();
+            prepareOpenGitLabMergeRequestWebhookPayload();
 
-            Exception exception = new IllegalStateException("Failed to apply status change");
+            Exception exception = new IllegalStateException("Unexpected error");
 
             doThrow(exception)
-                    .when(mergeRequests)
+                    .when(mergeRequestService)
                     .openMergeRequest(any(OpenMergeRequestData.class));
 
             // When / Then
@@ -224,7 +177,7 @@ class MergeRequestWebhookHandlerTest {
         }
     }
 
-    private void prepareOpenPayload() {
+    private void prepareOpenGitLabMergeRequestWebhookPayload() {
         when(payload.objectAttributes()).thenReturn(attributes);
         when(payload.reviewers()).thenReturn(List.of());
         when(payload.project().projectId()).thenReturn(PROJECT_ID);

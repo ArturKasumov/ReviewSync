@@ -15,5 +15,5 @@ public interface MergeRequestCommentRepository extends JpaRepository<MergeReques
            WHERE d.mergeRequest.projectId = :projectId AND d.mergeRequest.mergeRequestNumber = :mergeRequestNumber
            ORDER BY c.createdAt, c.id
            """)
-    List<MergeRequestCommentEntity> findComments(long projectId, long mergeRequestNumber);
+    List<MergeRequestCommentEntity> getAllComments(long projectId, long mergeRequestNumber);
 }

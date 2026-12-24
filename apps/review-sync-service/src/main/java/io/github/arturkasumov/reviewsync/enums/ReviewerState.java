@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 @Getter
 @RequiredArgsConstructor
@@ -22,11 +23,8 @@ public enum ReviewerState {
 
     @JsonCreator
     public static ReviewerState fromValue(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        if (value.length() > 32) {
-            throw new IllegalArgumentException("Reviewer state exceeds 32 characters");
+        if (StringUtils.isBlank(value)) {
+            throw new IllegalArgumentException("Expected a non-blank GitLab reviewer state");
         }
         for (ReviewerState state : values()) {
             if (state.value.equalsIgnoreCase(value)) {

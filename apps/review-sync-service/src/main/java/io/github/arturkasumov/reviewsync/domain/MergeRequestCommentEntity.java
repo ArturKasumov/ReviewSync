@@ -82,10 +82,6 @@ public class MergeRequestCommentEntity implements Persistable<Long> {
         isNew = false;
     }
 
-    public MergeRequestEntity getMergeRequest() {
-        return discussion.getMergeRequest();
-    }
-
     public String getDiscussionId() {
         return discussion.getGitlabDiscussionId();
     }

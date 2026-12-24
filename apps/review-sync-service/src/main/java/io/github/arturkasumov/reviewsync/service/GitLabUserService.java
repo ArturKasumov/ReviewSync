@@ -24,7 +24,7 @@ public class GitLabUserService {
                 .toList();
     }
 
-    public GitLabUserEntity findOrCreateUser(UserData user) {
+    public GitLabUserEntity getOrCreateUser(UserData user) {
         return gitLabUserRepository.findById(user.id())
                 .orElseGet(
                         () -> gitLabUserRepository.save(
