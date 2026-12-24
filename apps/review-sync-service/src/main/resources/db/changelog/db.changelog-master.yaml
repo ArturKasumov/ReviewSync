@@ -18,5 +18,5 @@ databaseChangeLog:
       file: changes/006-create-merge-request-comment.yaml
       relativeToChangelogFile: true
   - include:
-      file: changes/007-allow-merge-status.yaml
+      file: changes/007-add-merge-status.yaml
       relativeToChangelogFile: true

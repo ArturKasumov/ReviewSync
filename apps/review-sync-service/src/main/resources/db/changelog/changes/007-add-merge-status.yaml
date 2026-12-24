@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 007-allow-merge-status
+      id: 007-add-merge-status
       author: arturk
       changes:
         - sql:
