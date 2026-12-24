@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MergeRequestState } from '@/entities/merge-request'
 import { MergeRequestList } from './MergeRequestList'
+import { PersonalQueueFilter, type BoardFilter } from './PersonalQueueFilter'
 import styles from './MergeRequestBoard.module.css'
 
 const tabs = [
@@ -12,13 +13,21 @@ const tabs = [
 
 interface MergeRequestBoardProps {
   revision: number
+  userId?: number
 }
 
-export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
+export function MergeRequestBoard({ revision, userId }: MergeRequestBoardProps) {
   const { t } = useTranslation()
-  const [state, setState] = useState<MergeRequestState>('OPEN')
+  const [selectedState, setState] = useState<MergeRequestState>('OPEN')
+  const [selectedFilter, setFilter] = useState<BoardFilter>('ALL')
+  const filter = userId === undefined ? 'ALL' : selectedFilter
+  const state = filter === 'REVIEW' ? 'OPEN' : selectedState
+  const visibleTabs = filter === 'REVIEW' ? tabs.filter((tab) => tab.state === 'OPEN') : tabs
+  const authorId = filter === 'MINE' ? userId : undefined
+  const reviewerId = filter === 'REVIEW' ? userId : undefined
 
   function moveTabFocus(event: KeyboardEvent<HTMLButtonElement>, active: MergeRequestState) {
+    if (filter === 'REVIEW') return
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
 
     event.preventDefault()
@@ -28,30 +37,32 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
   }
 
   return (
-    <main className={`${styles['board']} page-width`} aria-labelledby="board-heading">
-      <h1 id="board-heading">{t('board.heading')}</h1>
+    <main className={`${styles['board']} page-width`} aria-label={t('board.heading')}>
       <div className={styles['board-card']}>
-        <div className={styles['tabs']} role="tablist" aria-label={t('board.status')}>
-          {tabs.map((tab) => (
-            <button
-              key={tab.state}
-              id={`tab-${tab.state}`}
-              data-state={tab.state}
-              type="button"
-              role="tab"
-              aria-controls={`panel-${tab.state}`}
-              aria-selected={state === tab.state}
-              tabIndex={state === tab.state ? 0 : -1}
-              onClick={() => setState(tab.state)}
-              onKeyDown={(event) => moveTabFocus(event, tab.state)}
-            >
-              <span className={styles['tab-status-icon']} aria-hidden="true" />
-              {t(`board.tabs.${tab.state}`)}
-            </button>
-          ))}
+        <div className={styles.toolbar}>
+          <div className={styles['tabs']} role="tablist" aria-label={t('board.status')}>
+            {visibleTabs.map((tab) => (
+              <button
+                key={tab.state}
+                id={`tab-${tab.state}`}
+                data-state={tab.state}
+                type="button"
+                role="tab"
+                aria-controls={`panel-${tab.state}`}
+                aria-selected={state === tab.state}
+                tabIndex={state === tab.state ? 0 : -1}
+                onClick={() => setState(tab.state)}
+                onKeyDown={(event) => moveTabFocus(event, tab.state)}
+              >
+                <span className={styles['tab-status-icon']} aria-hidden="true" />
+                {t(`board.tabs.${tab.state}`)}
+              </button>
+            ))}
+          </div>
+          <PersonalQueueFilter value={filter} hasUser={userId !== undefined} onChange={setFilter} />
         </div>
 
-        {tabs.map((tab) => (
+        {visibleTabs.map((tab) => (
           <section
             key={tab.state}
             id={`panel-${tab.state}`}
@@ -60,7 +71,8 @@ export function MergeRequestBoard({ revision }: MergeRequestBoardProps) {
             tabIndex={0}
             hidden={state !== tab.state}
           >
-            {state === tab.state && <MergeRequestList state={state} revision={revision} />}
+            {state === tab.state && <MergeRequestList key={`${filter}-${authorId ?? reviewerId ?? 'all'}`} state={state} revision={revision}
+              authorId={authorId} reviewerId={reviewerId} />}
           </section>
         ))}
       </div>

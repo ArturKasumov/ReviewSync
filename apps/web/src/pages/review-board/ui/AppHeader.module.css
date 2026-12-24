@@ -77,3 +77,19 @@
   .brand { font-size: 1.3rem; }
   .brand-mark { width: 48px; }
 }
+
+.profile {
+  display: grid;
+  gap: 4px;
+  font-size: .81rem;
+}
+
+.profile select, .profile button {
+  max-width: 250px;
+  padding: 6px 10px;
+  border: 1px solid #36536e;
+  border-radius: 6px;
+  background: #0c2034;
+  color: #e0e7f6;
+  font: inherit;
+}

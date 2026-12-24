@@ -8,11 +8,13 @@ import buttonStyles from './SecondaryButton.module.css'
 interface MergeRequestListProps {
   state: MergeRequestState
   revision: number
+  authorId?: number
+  reviewerId?: number
 }
 
-export function MergeRequestList({ state, revision }: MergeRequestListProps) {
+export function MergeRequestList({ state, revision, authorId, reviewerId }: MergeRequestListProps) {
   const { t } = useTranslation()
-  const { page, response, hasError, changePage, retry } = useMergeRequestPage(state, revision)
+  const { page, response, hasError, changePage, retry } = useMergeRequestPage(state, revision, authorId, reviewerId)
 
   if (hasError) {
     return (
@@ -30,7 +32,7 @@ export function MergeRequestList({ state, revision }: MergeRequestListProps) {
   if (response.mergeRequests.length === 0) {
     return (
       <p className={styles['list-message']} role="status">
-        {t(`list.empty.${state}`)}
+        {reviewerId !== undefined ? t('list.empty.REVIEW') : authorId !== undefined ? t('list.empty.MINE') : t(`list.empty.${state}`)}
       </p>
     )
   }
