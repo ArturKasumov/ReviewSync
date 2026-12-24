@@ -196,6 +196,7 @@
                 <version>${spotless.version}</version>
                 <configuration>
                     <java>
+                        <removeUnusedImports/>
                         <eclipse>
                             <version>4.31</version>
                             <file>${project.basedir}/src/main/resources/eclipse-formatter.xml</file>
