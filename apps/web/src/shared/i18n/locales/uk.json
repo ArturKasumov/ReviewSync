@@ -1,5 +1,11 @@
 {
   "language": "Мова",
+  "theme": {
+    "label": "Тема",
+    "system": "Системна",
+    "light": "Світла",
+    "dark": "Темна"
+  },
   "connection": {
     "connecting": "Підключення",
     "connected": "Підключено",

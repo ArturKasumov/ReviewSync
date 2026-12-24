@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { ThemeSwitcher } from './ThemeSwitcher'
 import type { GitLabUser } from '@/entities/gitlab-user'
 import styles from './AppHeader.module.css'
 
@@ -28,7 +29,7 @@ export function AppHeader({ connection, users, userId, usersError, onSelectUser,
             <circle cx="47" cy="6" r="6" fill="currentColor" />
             <circle cx="47" cy="42" r="6" fill="currentColor" />
             <circle className={styles['brand-check']} cx="84" cy="24" r="12" />
-            <path d="m78.5 24 3.7 3.7 7.4-7.4" fill="none" stroke="#061526"
+            <path d="m78.5 24 3.7 3.7 7.4-7.4" fill="none" stroke="var(--brand-check-ink)"
               strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span>ReviewSync</span>
@@ -50,6 +51,7 @@ export function AppHeader({ connection, users, userId, usersError, onSelectUser,
             <span className={styles['connection-dot']} aria-hidden="true" />
             {t(`connection.${connection}`)}
           </div>
+          <ThemeSwitcher />
           <LanguageSwitcher />
         </div>
       </div>

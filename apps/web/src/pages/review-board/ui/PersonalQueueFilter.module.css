@@ -14,8 +14,8 @@
   padding: 7px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
-  color: #34445a;
+  background: var(--surface);
+  color: var(--control-text);
   font-size: .875rem;
   font-weight: 500;
   cursor: pointer;
@@ -31,18 +31,18 @@
   flex: 0 0 16px;
   width: 16px;
   height: 16px;
-  color: #64748b;
+  color: var(--control-muted);
 }
 
 .trigger:hover, .trigger[aria-expanded="true"] {
-  border-color: #b9c6d8;
-  background: #f8fafc;
+  border-color: var(--control-hover-border);
+  background: var(--control-hover);
 }
 
 .trigger:focus-visible {
   outline: none;
-  border-color: #7892b3;
-  box-shadow: 0 0 0 2px #7892b329;
+  border-color: var(--control-focus);
+  box-shadow: 0 0 0 2px var(--control-focus-shadow);
 }
 
 .chevron {
@@ -64,8 +64,8 @@
   padding: 5px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 24px #1825391c, 0 2px 6px #1825390a;
+  background: var(--surface);
+  box-shadow: 0 8px 24px var(--shadow), 0 2px 6px var(--control-menu-shadow);
 }
 
 .menu button {
@@ -78,7 +78,7 @@
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 6px;
-  color: #34445a;
+  color: var(--control-text);
   background: transparent;
   font-size: .875rem;
   text-align: left;
@@ -86,23 +86,23 @@
 }
 
 .menu button[aria-checked="true"] {
-  color: #365a82;
-  background: #edf3f9;
+  color: var(--control-selected-text);
+  background: var(--control-selected-bg);
   font-weight: 600;
 }
 
-.menu button[aria-checked="true"] svg { color: #365a82; }
+.menu button[aria-checked="true"] svg { color: var(--control-selected-text); }
 
 .menu button:not(:disabled):hover, .menu button:focus-visible {
   outline: none;
-  border-color: #c7d4e4;
-  background: #f1f5f9;
+  border-color: var(--control-option-border);
+  background: var(--control-option-hover);
 }
 
 .menu button:disabled { opacity: .48; cursor: not-allowed; }
 
 .menu p {
   margin: 4px 8px 5px;
-  color: #64748b;
+  color: var(--control-muted);
   font-size: .75rem;
 }

@@ -1,14 +1,106 @@
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
-  color: #182539;
-  background: #f4f6fa;
+  color-scheme: light dark;
+  color: var(--ink);
+  background: var(--page);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  --ink: #182539;
-  --muted: #53627a;
-  --border: #dfe5ef;
-  --accent: #3757b2;
+
+  --page: light-dark(#f4f6fa, #101722);
+  --ink: light-dark(#182539, #e2e8f2);
+  --muted: light-dark(#53627a, #aab8ce);
+  --border: light-dark(#dfe5ef, #344257);
+  --accent: light-dark(#3757b2, #9db7ff);
+  --surface: light-dark(#fff, #192434);
+  --surface-subtle: light-dark(#f7f9fd, #202d40);
+  --surface-heading: light-dark(#f9fafd, #1e2a3b);
+  --surface-expanded: light-dark(#f8faff, #202d40);
+  --surface-comments: light-dark(#f4f7fc, #131e2c);
+  --row-divider: light-dark(#edf1f7, #101722);
+  --row-edge: light-dark(#d8e0ec, #354459);
+  --text-secondary: light-dark(#344258, #c4d0e2);
+  --accent-surface: light-dark(#edf1fc, #263958);
+  --accent-border: light-dark(#d9e2f8, #425a86);
+  --focus: light-dark(#476bdb, #91b5ff);
+  --shadow: light-dark(#1825391c, #0006);
+  --comment-shadow: light-dark(#18253906, #0003);
+  --comment-thread-border: light-dark(#e8edf4, #344257);
+  --comment-replies-border: light-dark(#e1e7f1, #344257);
+  --diff-context-text: light-dark(#39465b, #c4d0e2);
+  --diff-number-text: light-dark(#66758a, #aab8ce);
+  --diff-number-border: light-dark(#d7e0eb, #344257);
+  --control-focus: light-dark(#7892b3, #91b5ff);
+  --control-focus-shadow: light-dark(#7892b329, #425a86);
+  --control-menu-shadow: light-dark(#1825390a, #0003);
+  --shadow-soft: light-dark(#18253908, #0003);
+  --open-ink: light-dark(#146546, #8de4b9);
+  --open-surface: light-dark(#edf8f1, #17392e);
+  --open-border: light-dark(#96ccb2, #387658);
+  --closed-ink: light-dark(#9c343c, #ffa8af);
+  --closed-surface: light-dark(#fdf1f1, #412731);
+  --closed-border: light-dark(#e9adb1, #92505b);
+  --merged-ink: light-dark(#6941a5, #d1b5ff);
+  --merged-surface: light-dark(#f5f0ff, #35294d);
+  --merged-border: light-dark(#c7afea, #765a9b);
+  --badge-neutral-bg: light-dark(#eef1f6, #303d50);
+  --badge-neutral-text: light-dark(#526077, #c0ccdd);
+  --badge-commented-bg: light-dark(#ffedd5, #493520);
+  --badge-commented-text: light-dark(#a34106, #ffc28b);
+  --badge-approved-bg: light-dark(#e0f6eb, #204335);
+  --badge-approved-text: light-dark(#086443, #91e4b9);
+  --badge-review-bg: light-dark(#e6efff, #293e61);
+  --badge-review-text: light-dark(#2455ae, #aec6ff);
+  --badge-rejected-bg: light-dark(#ffe8ea, #492b38);
+  --badge-rejected-text: light-dark(#a1223a, #ffaebd);
+  --avatar-blue-bg: light-dark(#dbe7ff, #2b4171);
+  --avatar-blue-text: light-dark(#3151a4, #b9caff);
+  --avatar-green-bg: light-dark(#d9f1e7, #21483d);
+  --avatar-green-text: light-dark(#176d53, #9de6c7);
+  --avatar-purple-bg: light-dark(#f0e4ff, #46345e);
+  --avatar-purple-text: light-dark(#7746a0, #dfbfff);
+  --avatar-orange-bg: light-dark(#ffecd6, #503827);
+  --avatar-orange-text: light-dark(#97551a, #ffd1a2);
+  --diff-hunk-bg: light-dark(#edf2fc, #293b59);
+  --diff-hunk-text: light-dark(#53678d, #adc2e5);
+  --diff-added-bg: light-dark(#eaf8ef, #19392c);
+  --diff-added-text: light-dark(#185a36, #a0e7b5);
+  --diff-removed-bg: light-dark(#fcebed, #402731);
+  --diff-removed-text: light-dark(#982633, #ffb0ba);
+  --diff-target-border: light-dark(#9bb1e6, #7898d5);
+  --control-text: light-dark(#34445a, #d0dbee);
+  --control-muted: light-dark(#64748b, #a4b5cd);
+  --control-hover: light-dark(#f8fafc, #243349);
+  --control-hover-border: light-dark(#b9c6d8, #576a86);
+  --control-selected-bg: light-dark(#edf3f9, #2b3e57);
+  --control-selected-text: light-dark(#365a82, #b7d2ff);
+  --control-option-hover: light-dark(#f1f5f9, #29394f);
+  --control-option-border: light-dark(#c7d4e4, #4a5c77);
+  --header-text: #f7faff;
+  --header-bg: #061526;
+  --header-grid: #4fa8e01a;
+  --header-glow: #0c3f42;
+  --header-border: #17334c;
+  --header-control-bg: #0c2034;
+  --header-control-text: #e0e7f6;
+  --header-control-border: #36536e;
+  --header-hover-bg: #112a41;
+  --header-hover-border: #537b98;
+  --header-menu-hover: #18354d;
+  --header-menu-selected: #163c3d;
+  --header-selected-text: #91ebc2;
+  --header-menu-shadow: #020b18aa;
+  --header-indicator: #a7b9e4;
+  --header-chevron: #a7b9d0;
+  --header-selected-focus: #4a9c85;
+  --header-connected: #71deb1;
+  --header-reconnecting: #f3bb61;
+  --brand-check: #69f5aa;
+  --brand-check-ink: #061526;
+  --brand-check-glow: #42ecab80;
 }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
@@ -19,7 +111,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; }
 
 :focus-visible {
-  outline: 2px solid #476bdb;
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 

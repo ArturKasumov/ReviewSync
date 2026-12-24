@@ -1,0 +1,51 @@
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--header-control-border);
+  border-radius: 6px;
+  background: var(--header-control-bg);
+}
+
+.option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 25px;
+  border-radius: 4px;
+  color: var(--header-indicator);
+}
+
+.icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.option:hover .icon {
+  color: var(--header-control-text);
+  background: var(--header-menu-hover);
+}
+
+.option input:checked + .icon {
+  color: var(--header-selected-text);
+  background: var(--header-menu-selected);
+}
+
+.option input:focus-visible + .icon {
+  outline: 2px solid var(--header-selected-text);
+  outline-offset: 1px;
+}
