@@ -1,12 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import type { GitLabUser } from '@/entities/gitlab-user'
 import styles from './AppHeader.module.css'
 
 interface AppHeaderProps {
   connection: 'connecting' | 'connected' | 'reconnecting'
+  users?: GitLabUser[]
+  userId?: number
+  usersError: boolean
+  onSelectUser: (id: string) => void
+  onRetryUsers: () => void
 }
 
-export function AppHeader({ connection }: AppHeaderProps) {
+export function AppHeader({ connection, users, userId, usersError, onSelectUser, onRetryUsers }: AppHeaderProps) {
   const { t } = useTranslation()
 
   return (
@@ -26,6 +32,18 @@ export function AppHeader({ connection }: AppHeaderProps) {
               strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span>ReviewSync</span>
+        </div>
+        <div className={styles.profile}>
+          <label htmlFor="selected-user">{t('profile.label')}</label>
+          <select id="selected-user" value={userId ?? ''} disabled={!users?.length}
+            onChange={(event) => onSelectUser(event.target.value)}>
+            <option value="">{users ? t('profile.choose') : t('profile.loading')}</option>
+            {users?.map((user) => (
+              <option key={user.id} value={user.id}>{user.name} (#{user.id})</option>
+            ))}
+          </select>
+          {users?.length === 0 && <span>{t('profile.empty')}</span>}
+          {usersError && <button type="button" onClick={onRetryUsers}>{t('profile.retry')}</button>}
         </div>
         <div className={styles['header-actions']}>
           <div className={`${styles.connection} ${styles[`connection--${connection}`]}`} role="status">

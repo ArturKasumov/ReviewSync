@@ -12,6 +12,14 @@
       "OPEN": "Open",
       "CLOSE": "Closed",
       "MERGE": "Merged"
+    },
+    "filters": {
+      "label": "Personal filters",
+      "selected": "Personal filter: {{label}}",
+      "ALL": "All MRs",
+      "REVIEW": "Awaiting my review",
+      "MINE": "My MRs",
+      "chooseUser": "Choose a GitLab user first"
     }
   },
   "list": {
@@ -20,7 +28,9 @@
     "empty": {
       "OPEN": "No open merge requests yet",
       "CLOSE": "No closed merge requests yet",
-      "MERGE": "No merged merge requests yet"
+      "MERGE": "No merged merge requests yet",
+      "REVIEW": "No MRs awaiting your review",
+      "MINE": "You have no MRs with this status"
     }
   },
   "pagination": {
@@ -61,5 +71,12 @@
     "commentLine": "Commented line",
     "diffUnavailable": "Changes for this line are unavailable."
   },
-  "retry": "Retry"
+  "retry": "Retry",
+  "profile": {
+    "label": "GitLab user",
+    "choose": "Choose yourself",
+    "loading": "Loading users…",
+    "empty": "No users yet",
+    "retry": "Retry loading users"
+  }
 }
