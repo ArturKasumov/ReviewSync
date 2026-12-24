@@ -17,8 +17,13 @@ class GitLabUserServiceTest {
     void shouldReturnUsersSortedByName() {
         // Given
         GitLabUserRepository gitLabUserRepository = mock(GitLabUserRepository.class);
-        when(gitLabUserRepository.findAll(Sort.by("name", "id")))
-                .thenReturn(List.of(new GitLabUserEntity(7L, "Alex", null), new GitLabUserEntity(8L, "Sam", null)));
+        when(gitLabUserRepository.findAll(Sort.by(GitLabUserEntity.Fields.name)))
+                .thenReturn(
+                        List.of(
+                                new GitLabUserEntity(7L, "Alex", null),
+                                new GitLabUserEntity(8L, "Sam", null)
+                        )
+                );
 
         // When
         List<GitLabUserResponse> users = new GitLabUserService(gitLabUserRepository).getUsers();
