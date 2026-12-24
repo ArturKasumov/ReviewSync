@@ -1,14 +1,14 @@
 package io.github.arturkasumov.reviewsync.service;
 
-import io.github.arturkasumov.reviewsync.dto.MergeRequestCommentAuthor;
 import io.github.arturkasumov.reviewsync.config.GitLabWebhookProperties;
 import io.github.arturkasumov.reviewsync.domain.GitLabUserEntity;
 import io.github.arturkasumov.reviewsync.domain.MergeRequestEntity;
 import io.github.arturkasumov.reviewsync.domain.ProjectEntity;
+import io.github.arturkasumov.reviewsync.dto.MergeRequestCommentAuthor;
 import io.github.arturkasumov.reviewsync.dto.OpenMergeRequestData;
 import io.github.arturkasumov.reviewsync.dto.ProjectData;
-import io.github.arturkasumov.reviewsync.dto.event.MergeRequestStatusChangedEvent;
 import io.github.arturkasumov.reviewsync.dto.ReviewerData;
+import io.github.arturkasumov.reviewsync.dto.event.MergeRequestStatusChangedEvent;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestPageResponse;
 import io.github.arturkasumov.reviewsync.dto.response.MergeRequestResponse;
 import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
@@ -19,7 +19,9 @@ import io.github.arturkasumov.reviewsync.repository.MergeRequestRepository;
 import io.github.arturkasumov.reviewsync.repository.ProjectRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static io.github.arturkasumov.reviewsync.repository.specification.MergeRequestSpecifications.*;
 
 @Service
 public class MergeRequestService {
@@ -39,11 +43,11 @@ public class MergeRequestService {
     private final Set<Long> projectIds;
 
     public MergeRequestService(MergeRequestRepository mergeRequestRepository,
-            ProjectRepository projectRepository,
-            GitLabUserService gitLabUserService,
-            MergeRequestMapper mergeRequestMapper,
-            GitLabWebhookProperties properties,
-            ApplicationEventPublisher eventPublisher) {
+                               ProjectRepository projectRepository,
+                               GitLabUserService gitLabUserService,
+                               MergeRequestMapper mergeRequestMapper,
+                               GitLabWebhookProperties properties,
+                               ApplicationEventPublisher eventPublisher) {
         this.mergeRequestRepository = mergeRequestRepository;
         this.projectRepository = projectRepository;
         this.gitLabUserService = gitLabUserService;
@@ -127,11 +131,20 @@ public class MergeRequestService {
     }
 
     @Transactional(readOnly = true)
-    public MergeRequestPageResponse getMergeRequests(GitLabMergeRequestStatus status, PageRequest pageRequest) {
-        Slice<MergeRequestEntity> mergeRequests = mergeRequestRepository.findByProjectsAndStatus(
-                projectIds,
-                status,
-                pageRequest
+    public MergeRequestPageResponse getMergeRequests(GitLabMergeRequestStatus status,
+                                                     Long authorId,
+                                                     Long reviewerId,
+                                                     Pageable pageable) {
+        Specification<MergeRequestEntity> specification = Specification
+                .where(belongsToProjects(projectIds))
+                .and(hasStatus(status))
+                .and(authoredBy(authorId))
+                .and(awaitingReviewBy(reviewerId))
+                .and(fetchAuthorAndProject());
+
+        Pageable sortedPageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), MERGE_REQUEST_SORT);
+        Slice<MergeRequestEntity> mergeRequests = mergeRequestRepository.findBy(
+                specification, query -> query.slice(sortedPageable)
         );
 
         Set<MergeRequestCommentAuthor> commentAuthors = mergeRequests.isEmpty()

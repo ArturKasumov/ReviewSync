@@ -40,7 +40,7 @@ class MergeRequestControllerTest {
         PageRequest pageable = PageRequest.of(0, 20);
         MergeRequestPageResponse response = new MergeRequestPageResponse(List.of(), false);
 
-        when(mergeRequestService.getMergeRequests(status, pageable))
+        when(mergeRequestService.getMergeRequests(status, null, null, pageable))
                 .thenReturn(response);
 
         // When
@@ -54,7 +54,7 @@ class MergeRequestControllerTest {
                 .andExpect(jsonPath("$.mergeRequests").isEmpty())
                 .andExpect(jsonPath("$.hasNextPage").value(false));
 
-        verify(mergeRequestService).getMergeRequests(status, pageable);
+        verify(mergeRequestService).getMergeRequests(status, null, null, pageable);
     }
 
     @Test
@@ -64,7 +64,7 @@ class MergeRequestControllerTest {
         PageRequest pageable = PageRequest.of(2, 50);
         MergeRequestPageResponse response = new MergeRequestPageResponse(List.of(), true);
 
-        when(mergeRequestService.getMergeRequests(status, pageable))
+        when(mergeRequestService.getMergeRequests(status, null, null, pageable))
                 .thenReturn(response);
 
         // When
@@ -80,7 +80,42 @@ class MergeRequestControllerTest {
                 .andExpect(jsonPath("$.mergeRequests").isEmpty())
                 .andExpect(jsonPath("$.hasNextPage").value(true));
 
-        verify(mergeRequestService).getMergeRequests(status, pageable);
+        verify(mergeRequestService).getMergeRequests(status, null, null, pageable);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"authorId, 123", "reviewerId, 123"})
+    void shouldPassPersonalFilterToService(String parameter, Long userId) throws Exception {
+        // Given
+        Long authorId = parameter.equals("authorId") ? userId : null;
+        Long reviewerId = parameter.equals("reviewerId") ? userId : null;
+        when(
+                mergeRequestService
+                        .getMergeRequests(GitLabMergeRequestStatus.OPEN, authorId, reviewerId, PageRequest.of(0, 20))
+        )
+                .thenReturn(new MergeRequestPageResponse(List.of(), false));
+
+        // When
+        ResultActions result = mockMvc.perform(get(URL).param("status", "OPEN").param(parameter, userId.toString()));
+
+        // Then
+        result.andExpect(status().isOk());
+        verify(mergeRequestService)
+                .getMergeRequests(GitLabMergeRequestStatus.OPEN, authorId, reviewerId, PageRequest.of(0, 20));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"authorId, 0", "reviewerId, -1", "reviewerId, abc"})
+    void shouldRejectInvalidPersonalFilter(String parameter, String userId) throws Exception {
+        // Given
+        MockHttpServletRequestBuilder request = get(URL).param("status", "OPEN").param(parameter, userId);
+
+        // When
+        ResultActions result = mockMvc.perform(request);
+
+        // Then
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(mergeRequestService);
     }
 
     @ParameterizedTest
@@ -146,7 +181,7 @@ class MergeRequestControllerTest {
         GitLabMergeRequestStatus status = GitLabMergeRequestStatus.OPEN;
         PageRequest pageable = PageRequest.of(0, 20);
 
-        when(mergeRequestService.getMergeRequests(status, pageable))
+        when(mergeRequestService.getMergeRequests(status, null, null, pageable))
                 .thenThrow(new RuntimeException("Unexpected error"));
 
         // When
@@ -167,6 +202,6 @@ class MergeRequestControllerTest {
                 )
                 .andExpect(jsonPath("$.details").doesNotExist());
 
-        verify(mergeRequestService).getMergeRequests(status, pageable);
+        verify(mergeRequestService).getMergeRequests(status, null, null, pageable);
     }
 }
