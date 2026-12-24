@@ -22,11 +22,18 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.SliceImpl;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor.SpecificationFluentQuery;
+
+import java.util.function.Function;
 
 import java.util.List;
 import java.util.Map;
@@ -51,8 +58,13 @@ class MergeRequestServiceTest {
     private static final String AUTHOR_NAME = "John Doe";
     private static final String AUTHOR_AVATAR_URL = "https://gitlab.example.com/avatar.png";
 
-    private static final Set<Long> PROJECT_IDS = Set.of(1L, 2L);
     private static final PageRequest PAGE_REQUEST = PageRequest.of(0, 20);
+    private static final PageRequest SORTED_PAGE_REQUEST = PAGE_REQUEST.withSort(
+            Sort.by(
+                    Sort.Order.desc(MergeRequestEntity.Fields.mergeRequestNumber),
+                    Sort.Order.asc(MergeRequestEntity.Fields.projectId)
+            )
+    );
 
     @Mock
     private MergeRequestRepository mergeRequestRepository;
@@ -314,27 +326,31 @@ class MergeRequestServiceTest {
     @Nested
     class GetMergeRequestsEntity {
 
+        @Mock
+        private SpecificationFluentQuery<MergeRequestEntity> query;
+
+        private void mockSearch(Slice<MergeRequestEntity> result) {
+            when(query.slice(SORTED_PAGE_REQUEST)).thenReturn(result);
+            when(
+                    mergeRequestRepository.findBy(
+                            ArgumentMatchers.<Specification<MergeRequestEntity>>any(), any()
+                    )
+            ).thenAnswer(invocation -> {
+                Function<SpecificationFluentQuery<MergeRequestEntity>, Slice<MergeRequestEntity>> search = invocation
+                        .getArgument(1);
+                return search.apply(query);
+            });
+        }
+
         @Test
         void shouldReturnMappedMergeRequests() {
             // Given
             MergeRequestEntity mergeRequest = createMergeRequest(OPEN);
 
-            when(
-                    mergeRequestRepository.findByProjectsAndStatus(
-                            PROJECT_IDS,
-                            OPEN,
-                            PAGE_REQUEST
-                    )
-            ).thenReturn(
-                    new SliceImpl<>(
-                            List.of(mergeRequest),
-                            PAGE_REQUEST,
-                            false
-                    )
-            );
+            mockSearch(new SliceImpl<>(List.of(mergeRequest), SORTED_PAGE_REQUEST, false));
 
             // When
-            MergeRequestPageResponse response = sut.getMergeRequests(OPEN, PAGE_REQUEST);
+            MergeRequestPageResponse response = sut.getMergeRequests(OPEN, null, null, PAGE_REQUEST);
 
             // Then
             assertThat(response.mergeRequests())
@@ -355,32 +371,16 @@ class MergeRequestServiceTest {
 
             assertThat(response.hasNextPage()).isFalse();
 
-            verify(mergeRequestRepository).findByProjectsAndStatus(
-                    PROJECT_IDS,
-                    OPEN,
-                    PAGE_REQUEST
-            );
+            verify(query).slice(SORTED_PAGE_REQUEST);
         }
 
         @Test
         void shouldReturnEmptyPageWhenNoMergeRequestsExist() {
             // Given
-            when(
-                    mergeRequestRepository.findByProjectsAndStatus(
-                            PROJECT_IDS,
-                            OPEN,
-                            PAGE_REQUEST
-                    )
-            ).thenReturn(
-                    new SliceImpl<>(
-                            List.of(),
-                            PAGE_REQUEST,
-                            false
-                    )
-            );
+            mockSearch(new SliceImpl<>(List.of(), SORTED_PAGE_REQUEST, false));
 
             // When
-            MergeRequestPageResponse response = sut.getMergeRequests(OPEN, PAGE_REQUEST);
+            MergeRequestPageResponse response = sut.getMergeRequests(OPEN, null, null, PAGE_REQUEST);
 
             // Then
             assertThat(response.mergeRequests()).isEmpty();
@@ -392,22 +392,10 @@ class MergeRequestServiceTest {
             // Given
             MergeRequestEntity mergeRequest = createMergeRequest(OPEN);
 
-            when(
-                    mergeRequestRepository.findByProjectsAndStatus(
-                            PROJECT_IDS,
-                            OPEN,
-                            PAGE_REQUEST
-                    )
-            ).thenReturn(
-                    new SliceImpl<>(
-                            List.of(mergeRequest),
-                            PAGE_REQUEST,
-                            true
-                    )
-            );
+            mockSearch(new SliceImpl<>(List.of(mergeRequest), SORTED_PAGE_REQUEST, true));
 
             // When
-            MergeRequestPageResponse response = sut.getMergeRequests(OPEN, PAGE_REQUEST);
+            MergeRequestPageResponse response = sut.getMergeRequests(OPEN, null, null, PAGE_REQUEST);
 
             // Then
             assertThat(response.hasNextPage()).isTrue();
@@ -419,16 +407,14 @@ class MergeRequestServiceTest {
             Exception exception = new IllegalStateException("Database error");
 
             when(
-                    mergeRequestRepository.findByProjectsAndStatus(
-                            PROJECT_IDS,
-                            OPEN,
-                            PAGE_REQUEST
+                    mergeRequestRepository.findBy(
+                            ArgumentMatchers.<Specification<MergeRequestEntity>>any(), any()
                     )
             ).thenThrow(exception);
 
             // When / Then
             assertThatThrownBy(
-                    () -> sut.getMergeRequests(OPEN, PAGE_REQUEST)
+                    () -> sut.getMergeRequests(OPEN, null, null, PAGE_REQUEST)
             ).isSameAs(exception);
         }
     }

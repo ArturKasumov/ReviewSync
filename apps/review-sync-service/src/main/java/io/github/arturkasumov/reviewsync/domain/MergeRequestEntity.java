@@ -4,6 +4,7 @@ import io.github.arturkasumov.reviewsync.enums.GitLabMergeRequestStatus;
 import io.github.arturkasumov.reviewsync.enums.ReviewerState;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.experimental.FieldNameConstants;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import org.springframework.data.domain.Persistable;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Getter
+@FieldNameConstants
 @Setter
 @Entity
 @Table(name = "merge_request")
