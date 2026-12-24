@@ -133,7 +133,11 @@ class MergeRequestWebhookHandlerTest {
                     new GitLabUser(55L, AUTHOR_NAME, AUTHOR_AVATAR_URL),
                     List.of(new GitLabMergeRequestWebhookPayload.Reviewer(77L, "Leo", null, ReviewerState.REVIEW_STARTED)),
                     new GitLabMergeRequestWebhookPayload.GitLabMergeRequestAttributes(
-                            action, 9012L, MERGE_REQUEST_NUMBER, TITLE, URL
+                            action,
+                            9012L,
+                            MERGE_REQUEST_NUMBER,
+                            TITLE,
+                            URL
                     )
             );
 

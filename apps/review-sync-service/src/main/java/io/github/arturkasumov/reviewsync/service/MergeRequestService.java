@@ -67,8 +67,10 @@ public class MergeRequestService {
         }
 
         if (!projectRepository.existsById(data.project().id())) {
-            log.warn("Project '{}' (id={}) not found, creating project",
-                    data.project().name(), data.project().id());
+            log.warn(
+                    "Project '{}' (id={}) not found, creating project",
+                    data.project().name(), data.project().id()
+            );
             createProject(data.project());
         }
 

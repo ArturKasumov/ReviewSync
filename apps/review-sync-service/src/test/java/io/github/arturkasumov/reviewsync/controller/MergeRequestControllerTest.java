@@ -133,14 +133,14 @@ class MergeRequestControllerTest {
 
         @ParameterizedTest
         @CsvSource(
-                {
-                        "-1, 20",
-                        "0, 0",
-                        "0, -1",
-                        "0, 101",
-                        "abc, 20",
-                        "0, abc"
-                }
+            {
+                    "-1, 20",
+                    "0, 0",
+                    "0, -1",
+                    "0, 101",
+                    "abc, 20",
+                    "0, abc"
+            }
         )
         void shouldRejectInvalidPagination(String page, String size) throws Exception {
             // Given

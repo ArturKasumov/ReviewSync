@@ -86,11 +86,17 @@ class MergeRequestCommentServiceTest {
                     Instant.EPOCH.plusSeconds(60),
                     new CreateMergeRequestCommentData.MergeRequestData(MERGE_REQUEST_ID, PROJECT_ID, MERGE_REQUEST_NUMBER),
                     new UserData(newAuthor.getId(), newAuthor.getName(), newAuthor.getAvatarUrl()),
-                    new CreateMergeRequestCommentData.DiffData("src/main/java/UserService.java", 10, 15, "- old code\n+ new code")
+                    new CreateMergeRequestCommentData.DiffData(
+                            "src/main/java/UserService.java",
+                            10,
+                            15,
+                            "- old code\n+ new code"
+                    )
             );
 
             when(mergeRequestCommentRepository.existsById(data.id())).thenReturn(false);
-            when(mergeRequestService.getMergeRequest(MERGE_REQUEST_ID)).thenReturn(storedComment.getDiscussion().getMergeRequest());
+            when(mergeRequestService.getMergeRequest(MERGE_REQUEST_ID))
+                    .thenReturn(storedComment.getDiscussion().getMergeRequest());
             when(gitLabUserService.getOrCreateUser(data.author())).thenReturn(newAuthor);
             when(mergeRequestDiscussionRepository.findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, DISCUSSION_ID))
                     .thenReturn(Optional.of(storedComment.getDiscussion()));
@@ -100,7 +106,8 @@ class MergeRequestCommentServiceTest {
 
             // Then
             verify(mergeRequestDiscussionRepository, never()).save(any());
-            ArgumentCaptor<MergeRequestCommentEntity> savedCommentCaptor = ArgumentCaptor.forClass(MergeRequestCommentEntity.class);
+            ArgumentCaptor<MergeRequestCommentEntity> savedCommentCaptor = ArgumentCaptor
+                    .forClass(MergeRequestCommentEntity.class);
             verify(mergeRequestCommentRepository).save(savedCommentCaptor.capture());
             MergeRequestCommentEntity savedComment = savedCommentCaptor.getValue();
             assertThat(savedComment.isNew()).isTrue();
@@ -131,7 +138,10 @@ class MergeRequestCommentServiceTest {
             when(mergeRequestCommentRepository.existsById(data.id())).thenReturn(false);
             when(mergeRequestService.getMergeRequest(MERGE_REQUEST_ID)).thenReturn(mergeRequest);
             when(gitLabUserService.getOrCreateUser(data.author())).thenReturn(author);
-            when(mergeRequestDiscussionRepository.findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, newDiscussionId))
+            when(
+                    mergeRequestDiscussionRepository
+                            .findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, newDiscussionId)
+            )
                     .thenReturn(Optional.empty());
             when(mergeRequestDiscussionRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
@@ -139,8 +149,10 @@ class MergeRequestCommentServiceTest {
             sut.createMergeRequestComment(data);
 
             // Then
-            verify(mergeRequestDiscussionRepository).findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, newDiscussionId);
-            ArgumentCaptor<MergeRequestDiscussionEntity> savedDiscussionCaptor = ArgumentCaptor.forClass(MergeRequestDiscussionEntity.class);
+            verify(mergeRequestDiscussionRepository)
+                    .findByMergeRequestIdAndGitlabDiscussionId(MERGE_REQUEST_ID, newDiscussionId);
+            ArgumentCaptor<MergeRequestDiscussionEntity> savedDiscussionCaptor = ArgumentCaptor
+                    .forClass(MergeRequestDiscussionEntity.class);
 
             verify(mergeRequestDiscussionRepository).save(savedDiscussionCaptor.capture());
             MergeRequestDiscussionEntity savedDiscussion = savedDiscussionCaptor.getValue();
