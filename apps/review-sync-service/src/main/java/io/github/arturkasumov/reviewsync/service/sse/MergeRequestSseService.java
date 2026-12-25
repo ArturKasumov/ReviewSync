@@ -6,10 +6,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.web.session.HttpSessionDestroyedEvent;
+import org.springframework.security.web.session.HttpSessionIdChangedEvent;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -24,20 +27,26 @@ public class MergeRequestSseService {
     private static final String MERGE_REQUEST_COMMENTS_CHANGED_EVENT = "merge_request_comments_changed";
 
     private final SseProperties properties;
-    private final Set<SseEmitter> connections = ConcurrentHashMap.newKeySet();
+    private final Map<String, Set<SseEmitter>> connections = new ConcurrentHashMap<>();
     private volatile boolean stopping;
 
-    public SseEmitter subscribe() throws IOException {
-        SseEmitter connection = createConnection();
+    public SseEmitter subscribe(String sessionId) throws IOException {
+        SseEmitter connection = createConnection(sessionId);
 
         connection.send(
                 SseEmitter.event().name(READY_EVENT)
                         .reconnectTime(properties.reconnectDelay().toMillis()).data(READY_EVENT)
         );
 
-        connections.add(connection);
+        connections.compute(sessionId, (id, sessionConnections) -> {
+            Set<SseEmitter> activeConnections = sessionConnections == null
+                    ? ConcurrentHashMap.newKeySet()
+                    : sessionConnections;
+            activeConnections.add(connection);
+            return activeConnections;
+        });
         if (stopping) {
-            closeConnection(connection);
+            closeConnection(sessionId, connection);
         }
         return connection;
     }
@@ -47,52 +56,84 @@ public class MergeRequestSseService {
             timeUnit = TimeUnit.SECONDS
     )
     public void sendHeartbeat() {
-        connections.forEach(connection -> send(connection, SseEmitter.event().comment("heartbeat")));
+        connections.forEach(
+                (sessionId, sessionConnections) -> sessionConnections.forEach(
+                        connection -> send(sessionId, connection, SseEmitter.event().comment("heartbeat"))
+                )
+        );
     }
 
     @EventListener(ContextClosedEvent.class)
     public void closeConnections() {
         stopping = true;
-        connections.forEach(this::closeConnection);
+        connections.keySet().forEach(this::closeSessionConnections);
+    }
+
+    @EventListener
+    public void onSessionDestroyed(HttpSessionDestroyedEvent event) {
+        closeSessionConnections(event.getId());
+    }
+
+    @EventListener
+    public void onSessionIdChanged(HttpSessionIdChangedEvent event) {
+        closeSessionConnections(event.getOldSessionId());
+    }
+
+    private void closeSessionConnections(String sessionId) {
+        Set<SseEmitter> sessionConnections = connections.remove(sessionId);
+        if (sessionConnections != null) {
+            sessionConnections.forEach(SseEmitter::complete);
+        }
     }
 
     public void broadcastChange() {
         connections.forEach(
-                connection -> send(
-                        connection, SseEmitter.event()
-                                .name(MERGE_REQUEST_STATUS_CHANGED_EVENT).data("changed")
+                (sessionId, sessionConnections) -> sessionConnections.forEach(
+                        connection -> send(
+                                sessionId, connection, SseEmitter.event()
+                                        .name(MERGE_REQUEST_STATUS_CHANGED_EVENT).data("changed")
+                        )
                 )
         );
     }
 
     public void broadcastCommentsChange() {
         connections.forEach(
-                connection -> send(
-                        connection,
-                        SseEmitter.event().name(MERGE_REQUEST_COMMENTS_CHANGED_EVENT).data("changed")
+                (sessionId, sessionConnections) -> sessionConnections.forEach(
+                        connection -> send(
+                                sessionId, connection,
+                                SseEmitter.event().name(MERGE_REQUEST_COMMENTS_CHANGED_EVENT).data("changed")
+                        )
                 )
         );
     }
 
-    private SseEmitter createConnection() {
+    private SseEmitter createConnection(String sessionId) {
         SseEmitter connection = new SseEmitter(properties.connectionTimeout().toMillis());
-        connection.onCompletion(() -> connections.remove(connection));
-        connection.onError(error -> connections.remove(connection));
-        connection.onTimeout(() -> closeConnection(connection));
+        connection.onCompletion(() -> removeConnection(sessionId, connection));
+        connection.onError(error -> removeConnection(sessionId, connection));
+        connection.onTimeout(() -> closeConnection(sessionId, connection));
         return connection;
     }
 
-    private void send(SseEmitter connection, SseEmitter.SseEventBuilder event) {
+    private void send(String sessionId, SseEmitter connection, SseEmitter.SseEventBuilder event) {
         try {
             connection.send(event);
         } catch (IOException | IllegalStateException exception) {
-            connections.remove(connection);
+            removeConnection(sessionId, connection);
             log.debug("Removed disconnected SSE client", exception);
         }
     }
 
-    private void closeConnection(SseEmitter connection) {
-        connections.remove(connection);
+    private void closeConnection(String sessionId, SseEmitter connection) {
+        removeConnection(sessionId, connection);
         connection.complete();
+    }
+
+    private void removeConnection(String sessionId, SseEmitter connection) {
+        connections.computeIfPresent(sessionId, (id, sessionConnections) -> {
+            sessionConnections.remove(connection);
+            return sessionConnections.isEmpty() ? null : sessionConnections;
+        });
     }
 }

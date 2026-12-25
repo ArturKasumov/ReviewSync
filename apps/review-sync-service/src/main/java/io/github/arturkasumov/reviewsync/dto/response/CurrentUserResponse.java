@@ -1,7 +1,7 @@
 package io.github.arturkasumov.reviewsync.dto.response;
 
 public record CurrentUserResponse(
-        long id,
+        Long id,
         String name,
         String username,
         String avatarUrl,

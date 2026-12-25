@@ -5,8 +5,11 @@ import io.github.arturkasumov.reviewsync.service.sse.MergeRequestSseService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -18,7 +21,9 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@AutoConfigureMockMvc(addFilters = false)
 @WebMvcTest(ReviewEventsController.class)
+@MockitoBean(types = {SecurityFilterChain.class, ClientRegistrationRepository.class})
 class ReviewEventsControllerTest {
 
     private static final String URL = "/api/v1/events";
@@ -34,7 +39,7 @@ class ReviewEventsControllerTest {
         // Given
         SseEmitter emitter = new SseEmitter();
 
-        when(mergeRequestSseService.subscribe())
+        when(mergeRequestSseService.subscribe(anyString()))
                 .thenReturn(emitter);
 
         // When
@@ -63,7 +68,7 @@ class ReviewEventsControllerTest {
                             )
                     );
 
-            verify(mergeRequestSseService).subscribe();
+            verify(mergeRequestSseService).subscribe(anyString());
         } finally {
             emitter.complete();
         }
@@ -75,7 +80,7 @@ class ReviewEventsControllerTest {
         // Given
         IOException exception = new IOException("Failed to subscribe");
 
-        when(mergeRequestSseService.subscribe())
+        when(mergeRequestSseService.subscribe(anyString()))
                 .thenThrow(exception);
 
         // When
@@ -102,6 +107,6 @@ class ReviewEventsControllerTest {
                 )
                 .andExpect(jsonPath("$.details").doesNotExist());
 
-        verify(mergeRequestSseService).subscribe();
+        verify(mergeRequestSseService).subscribe(anyString());
     }
 }

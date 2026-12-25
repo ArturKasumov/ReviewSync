@@ -5,7 +5,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.SessionManagementConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
@@ -16,19 +18,19 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 @Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizedClientRepository authorizedClients)
-            throws Exception {
-        var webhook = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/webhooks/gitlab");
+    SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizedClientRepository authorizedClients) {
+        PathPatternRequestMatcher webhook = PathPatternRequestMatcher.withDefaults()
+                .matcher(HttpMethod.POST, "/api/v1/webhooks/gitlab");
 
         return http
                 .authorizeHttpRequests(
                         auth -> auth
                                 .requestMatchers(webhook).permitAll()
-                                .requestMatchers("/oauth2/authorization/gitlab", "/login/oauth2/code/gitlab", "/error")
-                                .permitAll()
+                                .requestMatchers("/oauth2/authorization/gitlab", "/login/oauth2/code/gitlab", "/error").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .oauth2Login(
@@ -40,7 +42,7 @@ public class SecurityConfig {
                 .sessionManagement(
                         session -> session
                                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                                .sessionFixation(fixation -> fixation.changeSessionId())
+                                .sessionFixation(SessionManagementConfigurer.SessionFixationConfigurer::changeSessionId)
                 )
                 .requestCache(AbstractHttpConfigurer::disable)
                 .exceptionHandling(

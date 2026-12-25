@@ -98,11 +98,3 @@
   border-color: var(--control-option-border);
   background: var(--control-option-hover);
 }
-
-.menu button:disabled { opacity: .48; cursor: not-allowed; }
-
-.menu p {
-  margin: 4px 8px 5px;
-  color: var(--control-muted);
-  font-size: .75rem;
-}

@@ -1,18 +1,24 @@
 import { AppHeader } from './AppHeader'
 import { MergeRequestBoard } from './MergeRequestBoard'
 import { useMergeRequestEvents } from '../model/useMergeRequestEvents'
-import { useSelectedUser } from '../model/useSelectedUser'
+import type { CurrentUser } from '@/entities/session'
 
-export function ReviewBoardPage() {
-  const { connection, revision } = useMergeRequestEvents()
+interface ReviewBoardPageProps {
+  user: CurrentUser
+  onLogout: () => void
+  loggingOut: boolean
+  logoutError: boolean
+  onSessionCheck: () => void
+}
 
-  const { users, userId, usersError, selectUser, retryUsers } = useSelectedUser(revision)
+export function ReviewBoardPage({ user, onLogout, loggingOut, logoutError, onSessionCheck }: ReviewBoardPageProps) {
+  const { connection, revision } = useMergeRequestEvents(onSessionCheck)
 
   return (
     <>
-      <AppHeader connection={connection} users={users} userId={userId} usersError={usersError}
-        onSelectUser={selectUser} onRetryUsers={retryUsers} />
-      <MergeRequestBoard revision={revision} userId={userId} />
+      <AppHeader connection={connection} onLogout={onLogout}
+        loggingOut={loggingOut} logoutError={logoutError} />
+      <MergeRequestBoard revision={revision} userId={user.id} />
     </>
   )
 }

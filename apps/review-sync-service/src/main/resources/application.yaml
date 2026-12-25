@@ -1,4 +1,19 @@
 spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          gitlab:
+            client-id: ${GITLAB_CLIENT_ID}
+            client-secret: ${GITLAB_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: ${REVIEWSYNC_PUBLIC_URL:http://localhost:3000}/login/oauth2/code/gitlab
+            scope:
+              - openid
+              - profile
+        provider:
+          gitlab:
+            issuer-uri: ${GITLAB_ISSUER_URI:https://gitlab.com}
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5432/reviewsync}
     username: ${POSTGRES_USER:admin}
@@ -18,3 +33,13 @@ review-sync:
     # Compose supplies project IDs and signing tokens through SPRING_APPLICATION_JSON.
     signing-tokens: '${GITLAB_SIGNING_TOKENS:{"123":"whsec_lW9+ZypvPcJ3EP5UCTuXv3HNgsvIyk5c6U9+dFUCBKQ="}}'
 
+server:
+  servlet:
+    session:
+      timeout: 12h
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+        path: /

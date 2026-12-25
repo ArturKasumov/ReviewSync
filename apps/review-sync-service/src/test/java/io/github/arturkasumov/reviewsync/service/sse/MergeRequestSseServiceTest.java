@@ -11,6 +11,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.web.session.HttpSessionDestroyedEvent;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -60,7 +62,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldSendReadyEventWhenClientSubscribes() throws IOException {
             // When
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             // Then
             assertThat(emitterConstruction.constructed())
@@ -80,7 +82,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldRegisterConnectionCallbacks() throws IOException {
             // When
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             // Then
             verify(connection).onCompletion(any());
@@ -94,7 +96,7 @@ class MergeRequestSseServiceTest {
             sut.closeConnections();
 
             // When
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             // Then
             verify(connection).complete();
@@ -115,7 +117,7 @@ class MergeRequestSseServiceTest {
             );
 
             // When / Then
-            assertThatThrownBy(sut::subscribe)
+            assertThatThrownBy(() -> sut.subscribe("session-1"))
                     .isSameAs(exception);
         }
     }
@@ -126,10 +128,11 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldBroadcastChangeToAllConnections() throws IOException {
             // Given
-            SseEmitter firstConnection = sut.subscribe();
-            SseEmitter secondConnection = sut.subscribe();
+            SseEmitter firstConnection = sut.subscribe("session-1");
+            SseEmitter secondConnection = sut.subscribe("session-1");
+            SseEmitter thirdConnection = sut.subscribe("session-2");
 
-            clearInvocations(firstConnection, secondConnection);
+            clearInvocations(firstConnection, secondConnection, thirdConnection);
 
             // When
             sut.broadcastChange();
@@ -140,12 +143,15 @@ class MergeRequestSseServiceTest {
 
             verify(secondConnection)
                     .send(any(SseEmitter.SseEventBuilder.class));
+
+            verify(thirdConnection)
+                    .send(any(SseEmitter.SseEventBuilder.class));
         }
 
         @Test
         void shouldSendMergeRequestStatusChangedEvent() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             clearInvocations(connection);
 
@@ -166,7 +172,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldRemoveConnectionWhenSendingFailsWithException() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             clearInvocations(connection);
 
@@ -186,8 +192,8 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldContinueBroadcastingWhenOneConnectionFails() throws IOException {
             // Given
-            SseEmitter failedConnection = sut.subscribe();
-            SseEmitter activeConnection = sut.subscribe();
+            SseEmitter failedConnection = sut.subscribe("session-1");
+            SseEmitter activeConnection = sut.subscribe("session-1");
 
             clearInvocations(failedConnection, activeConnection);
 
@@ -214,8 +220,8 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldSendHeartbeatToAllConnections() throws IOException {
             // Given
-            SseEmitter firstConnection = sut.subscribe();
-            SseEmitter secondConnection = sut.subscribe();
+            SseEmitter firstConnection = sut.subscribe("session-1");
+            SseEmitter secondConnection = sut.subscribe("session-1");
 
             clearInvocations(firstConnection, secondConnection);
 
@@ -240,7 +246,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldRemoveConnectionWhenHeartbeatFails() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             clearInvocations(connection);
 
@@ -264,8 +270,8 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldCompleteAllConnections() throws IOException {
             // Given
-            SseEmitter firstConnection = sut.subscribe();
-            SseEmitter secondConnection = sut.subscribe();
+            SseEmitter firstConnection = sut.subscribe("session-1");
+            SseEmitter secondConnection = sut.subscribe("session-2");
 
             // When
             sut.closeConnections();
@@ -278,7 +284,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldRemoveAllConnectionsWhenServiceIsStopping() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             clearInvocations(connection);
 
@@ -297,7 +303,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldNotCompleteConnectionTwice() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             // When
             sut.closeConnections();
@@ -309,18 +315,46 @@ class MergeRequestSseServiceTest {
     }
 
     @Nested
+    class SessionLifecycle {
+
+        @Test
+        void shouldCloseOnlyConnectionsOfDestroyedSession() throws IOException {
+            // Given
+            SseEmitter firstConnection = sut.subscribe("session-1");
+            SseEmitter secondConnection = sut.subscribe("session-1");
+            SseEmitter otherConnection = sut.subscribe("session-2");
+            MockHttpSession session = new MockHttpSession(null, "session-1");
+            clearInvocations(firstConnection, secondConnection, otherConnection);
+
+            // When
+            sut.onSessionDestroyed(new HttpSessionDestroyedEvent(session));
+            sut.broadcastChange();
+
+            // Then
+            verify(firstConnection).complete();
+            verify(secondConnection).complete();
+            verify(otherConnection, never()).complete();
+
+            verify(firstConnection, never()).send(any(SseEmitter.SseEventBuilder.class));
+            verify(secondConnection, never()).send(any(SseEmitter.SseEventBuilder.class));
+            verify(otherConnection).send(any(SseEmitter.SseEventBuilder.class));
+        }
+    }
+
+    @Nested
     class ConnectionLifecycle {
 
         @Test
         void shouldRemoveConnectionWhenConnectionCompletes() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
+            SseEmitter otherConnection = sut.subscribe("session-1");
 
             ArgumentCaptor<Runnable> callbackCaptor = ArgumentCaptor.forClass(Runnable.class);
 
             verify(connection).onCompletion(callbackCaptor.capture());
 
-            clearInvocations(connection);
+            clearInvocations(connection, otherConnection);
 
             // When
             callbackCaptor.getValue().run();
@@ -329,12 +363,13 @@ class MergeRequestSseServiceTest {
             // Then
             verify(connection, never())
                     .send(any(SseEmitter.SseEventBuilder.class));
+            verify(otherConnection).send(any(SseEmitter.SseEventBuilder.class));
         }
 
         @Test
         void shouldRemoveConnectionWhenConnectionFails() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             ArgumentCaptor<Consumer<Throwable>> callbackCaptor = ArgumentCaptor.captor();
 
@@ -356,7 +391,7 @@ class MergeRequestSseServiceTest {
         @Test
         void shouldCloseConnectionWhenConnectionTimesOut() throws IOException {
             // Given
-            SseEmitter connection = sut.subscribe();
+            SseEmitter connection = sut.subscribe("session-1");
 
             ArgumentCaptor<Runnable> callbackCaptor = ArgumentCaptor.forClass(Runnable.class);
 
