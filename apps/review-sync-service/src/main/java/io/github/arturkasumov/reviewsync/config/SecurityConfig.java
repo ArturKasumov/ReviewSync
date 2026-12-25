@@ -30,7 +30,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         auth -> auth
                                 .requestMatchers(webhook).permitAll()
-                                .requestMatchers("/oauth2/authorization/gitlab", "/login/oauth2/code/gitlab", "/error").permitAll()
+                                .requestMatchers("/oauth2/authorization/gitlab", "/login/oauth2/code/gitlab", "/error")
+                                .permitAll()
                                 .anyRequest().authenticated()
                 )
                 .oauth2Login(
