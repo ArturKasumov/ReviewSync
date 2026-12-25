@@ -13,14 +13,13 @@ const tabs = [
 
 interface MergeRequestBoardProps {
   revision: number
-  userId?: number
+  userId: number
 }
 
 export function MergeRequestBoard({ revision, userId }: MergeRequestBoardProps) {
   const { t } = useTranslation()
   const [selectedState, setState] = useState<MergeRequestState>('OPEN')
-  const [selectedFilter, setFilter] = useState<BoardFilter>('ALL')
-  const filter = userId === undefined ? 'ALL' : selectedFilter
+  const [filter, setFilter] = useState<BoardFilter>('ALL')
   const state = filter === 'REVIEW' ? 'OPEN' : selectedState
   const visibleTabs = filter === 'REVIEW' ? tabs.filter((tab) => tab.state === 'OPEN') : tabs
   const authorId = filter === 'MINE' ? userId : undefined
@@ -59,7 +58,7 @@ export function MergeRequestBoard({ revision, userId }: MergeRequestBoardProps) 
               </button>
             ))}
           </div>
-          <PersonalQueueFilter value={filter} hasUser={userId !== undefined} onChange={setFilter} />
+          <PersonalQueueFilter value={filter} onChange={setFilter} />
         </div>
 
         {visibleTabs.map((tab) => (

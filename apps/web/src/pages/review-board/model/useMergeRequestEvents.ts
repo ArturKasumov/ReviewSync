@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting'
 
-export function useMergeRequestEvents() {
+export function useMergeRequestEvents(onSessionCheck: () => void) {
   const [connection, setConnection] = useState<ConnectionStatus>('connecting')
   const [revision, setRevision] = useState(0)
 
@@ -16,10 +16,13 @@ export function useMergeRequestEvents() {
     })
     source.addEventListener('merge_request_status_changed', refresh)
     source.addEventListener('merge_request_comments_changed', refresh)
-    source.onerror = () => setConnection('reconnecting')
+    source.onerror = () => {
+      setConnection('reconnecting')
+      onSessionCheck()
+    }
 
     return () => source.close()
-  }, [])
+  }, [onSessionCheck])
 
   return { connection, revision }
 }

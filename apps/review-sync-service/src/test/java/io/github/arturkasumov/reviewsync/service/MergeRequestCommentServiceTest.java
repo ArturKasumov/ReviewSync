@@ -213,6 +213,7 @@ class MergeRequestCommentServiceTest {
                             DISCUSSION_ID,
                             AUTHOR_ID,
                             AUTHOR_NAME,
+                            "https://example.com/avatar.png",
                             "Fix validation",
                             Instant.EPOCH,
                             "src/main/java/UserService.java",
@@ -265,7 +266,7 @@ class MergeRequestCommentServiceTest {
         return new MergeRequestCommentEntity(
                 COMMENT_ID,
                 new MergeRequestDiscussionEntity(1L, request, DISCUSSION_ID),
-                new GitLabUserEntity(AUTHOR_ID, AUTHOR_NAME, null, false),
+                new GitLabUserEntity(AUTHOR_ID, AUTHOR_NAME, "https://example.com/avatar.png", false),
                 "Fix validation",
                 Instant.EPOCH,
                 "src/main/java/UserService.java",

@@ -49,28 +49,25 @@
   margin-inline-start: auto;
 }
 
-.connection {
-  display: flex;
+.connection-warning {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  min-height: 33px;
   padding: 6px 10px;
-  border: 1px solid var(--header-control-border);
+  border: 1px solid color-mix(in srgb, var(--header-reconnecting) 42%, transparent);
   border-radius: 6px;
-  background: var(--header-control-bg);
-  color: var(--header-control-text);
+  background: color-mix(in srgb, var(--header-reconnecting) 10%, var(--header-control-bg));
+  color: var(--header-reconnecting);
   font-size: .81rem;
+  font-weight: 500;
 }
 
-.connection-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--header-indicator);
+.connection-warning svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
 }
-
-.connection--connected .connection-dot { background: var(--header-connected); }
-
-.connection--reconnecting .connection-dot { background: var(--header-reconnecting); }
 
 @media (max-width: 420px) {
   .topbar-inner { min-height: 76px; gap: 8px 12px; }
@@ -78,19 +75,51 @@
   .brand-mark { width: 48px; }
 }
 
-.profile {
-  display: grid;
-  gap: 4px;
-  font-size: .81rem;
-}
-
-.profile select, .profile button {
-  color-scheme: dark;
-  max-width: 250px;
-  padding: 6px 10px;
+.logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 33px;
+  margin-inline-start: 4px;
+  padding: 6px 12px;
   border: 1px solid var(--header-control-border);
   border-radius: 6px;
   background: var(--header-control-bg);
   color: var(--header-control-text);
   font: inherit;
+  font-size: .81rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.logout svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--header-indicator);
+}
+
+.logout:hover:not(:disabled) {
+  background: var(--header-hover-bg);
+  border-color: var(--header-hover-border);
+}
+
+.logout:hover:not(:disabled) svg { color: var(--header-control-text); }
+
+.logout:focus-visible {
+  outline: 2px solid var(--header-selected-text);
+  outline-offset: 2px;
+}
+
+.logout:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.logout-error {
+  flex-basis: 100%;
+  color: #ffaebd;
+  text-align: end;
+  font-size: .81rem;
 }

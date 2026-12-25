@@ -13,7 +13,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -26,7 +29,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@AutoConfigureMockMvc(addFilters = false)
 @WebMvcTest(MergeRequestController.class)
+@MockitoBean(types = {SecurityFilterChain.class, ClientRegistrationRepository.class})
 class MergeRequestControllerTest {
 
     private static final String URL = "/api/v1/merge-requests";
@@ -231,6 +236,7 @@ class MergeRequestControllerTest {
                     "discussion-1",
                     123L,
                     "Alex",
+                    "https://example.com/avatar.png",
                     "Review comment",
                     null,
                     null,
@@ -246,6 +252,7 @@ class MergeRequestControllerTest {
             // Then
             result.andExpect(status().isOk())
                     .andExpect(jsonPath("$[0].noteId").value(101))
+                    .andExpect(jsonPath("$[0].authorAvatarUrl").value("https://example.com/avatar.png"))
                     .andExpect(jsonPath("$[0].body").value("Review comment"));
             verify(mergeRequestCommentService).getMergeRequestComments(1L, 42L);
         }

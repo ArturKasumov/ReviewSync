@@ -9,7 +9,7 @@
   "connection": {
     "connecting": "Connecting",
     "connected": "Connected",
-    "reconnecting": "Reconnecting"
+    "reconnecting": "Connection lost · Reconnecting"
   },
   "board": {
     "heading": "Review board",
@@ -24,8 +24,8 @@
       "selected": "Personal filter: {{label}}",
       "ALL": "All MRs",
       "REVIEW": "Awaiting my review",
-      "MINE": "My MRs",
-      "chooseUser": "Choose a GitLab user first"
+      "MINE": "My MRs"
+
     }
   },
   "list": {
@@ -78,11 +78,13 @@
     "diffUnavailable": "Changes for this line are unavailable."
   },
   "retry": "Retry",
-  "profile": {
-    "label": "GitLab user",
-    "choose": "Choose yourself",
-    "loading": "Loading users…",
-    "empty": "No users yet",
-    "retry": "Retry loading users"
+  "auth": {
+    "title": "Sign in",
+    "loginError": "GitLab sign-in failed. Please try again.",
+    "signOut": "Sign out",
+    "error": "Could not check your session.",
+    "logoutError": "Could not sign out. Please try again.",
+    "loading": "Checking session…",
+    "signIn": "Sign in with GitLab"
   }
 }

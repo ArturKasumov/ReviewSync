@@ -23,6 +23,7 @@ export interface MergeRequestComment {
   discussionId: string | null
   authorId: number
   authorName: string
+  authorAvatarUrl?: string | null
   body: string
   createdAt: string
   filePath?: string | null

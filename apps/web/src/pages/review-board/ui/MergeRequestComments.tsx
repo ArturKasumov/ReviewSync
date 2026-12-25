@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { groupComments } from '../lib/groupComments'
 import { useMergeRequestComments } from '../model/useMergeRequestComments'
@@ -54,6 +55,7 @@ export function MergeRequestComments({ projectId, mergeRequestNumber, revision }
 
 function CommentItem({ note }: { note: MergeRequestComment }) {
   const { i18n } = useTranslation()
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null)
   const locale = i18n.resolvedLanguage ?? 'en'
   const commentDateFormat = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
@@ -64,7 +66,11 @@ function CommentItem({ note }: { note: MergeRequestComment }) {
 
   return (
     <article className={styles['comment-item']}>
-      <span className={styles['comment-avatar']} data-color={note.authorId % 4} aria-hidden="true">{initials || '?'}</span>
+      {note.authorAvatarUrl && note.authorAvatarUrl !== failedAvatarUrl ?
+          <img className={styles['comment-avatar']} src={note.authorAvatarUrl} alt="" loading="lazy"
+               referrerPolicy="no-referrer" onError={() => setFailedAvatarUrl(note.authorAvatarUrl ?? null)}/> :
+          <span className={styles['comment-avatar']} data-color={note.authorId % 4}
+                aria-hidden="true">{initials || '?'}</span>}
       <div className={styles['comment-content']}>
         <div className={styles['comment-author-line']}>
           <strong>{note.authorName}</strong>

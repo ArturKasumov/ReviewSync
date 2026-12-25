@@ -85,7 +85,7 @@ class MergeRequestCommentMapperTest {
         MergeRequestCommentEntity comment = new MergeRequestCommentEntity(
                 84521L,
                 new MergeRequestDiscussionEntity(124L, request, "c3d97fd471f210a5dc8b97a409e3bea95ee06c14"),
-                new GitLabUserEntity(327L, "John Smith", null, true),
+                new GitLabUserEntity(327L, "John Smith", "https://example.com/avatar.png", true),
                 "Please add a unit test for this validation.",
                 Instant.parse("2026-12-18T14:32:15Z"),
                 "src/main/java/service/UserService.java",
@@ -103,6 +103,7 @@ class MergeRequestCommentMapperTest {
         assertThat(response.discussionId()).isEqualTo(comment.getDiscussionId());
         assertThat(response.authorId()).isEqualTo(comment.getAuthorId());
         assertThat(response.authorName()).isEqualTo(comment.getAuthorName());
+        assertThat(response.authorAvatarUrl()).isEqualTo(comment.getAuthorAvatarUrl());
         assertThat(response.body()).isEqualTo(comment.getBody());
         assertThat(response.createdAt()).isEqualTo(comment.getCreatedAt());
         assertThat(response.filePath()).isEqualTo(comment.getFilePath());

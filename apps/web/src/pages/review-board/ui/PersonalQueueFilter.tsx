@@ -12,11 +12,10 @@ export type BoardFilter = (typeof filters)[number]['value']
 
 interface PersonalQueueFilterProps {
   value: BoardFilter
-  hasUser: boolean
   onChange: (value: BoardFilter) => void
 }
 
-export function PersonalQueueFilter({ value, hasUser, onChange }: PersonalQueueFilterProps) {
+export function PersonalQueueFilter({ value, onChange }: PersonalQueueFilterProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -90,7 +89,7 @@ export function PersonalQueueFilter({ value, hasUser, onChange }: PersonalQueueF
           onKeyDown={handleMenuKeyDown}>
           {filters.map((item) => (
             <button key={item.value} type="button" role="menuitemradio" aria-checked={value === item.value}
-              tabIndex={-1} disabled={item.value !== 'ALL' && !hasUser}
+              tabIndex={-1}
               onClick={() => { onChange(item.value); closeAndFocus() }}>
               <span>{t(`board.filters.${item.value}`)}</span>
               {value === item.value && (
@@ -100,7 +99,6 @@ export function PersonalQueueFilter({ value, hasUser, onChange }: PersonalQueueF
               )}
             </button>
           ))}
-          {!hasUser && <p>{t('board.filters.chooseUser')}</p>}
         </div>
       )}
     </div>

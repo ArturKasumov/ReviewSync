@@ -1,19 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeSwitcher } from './ThemeSwitcher'
-import type { GitLabUser } from '@/entities/gitlab-user'
 import styles from './AppHeader.module.css'
 
 interface AppHeaderProps {
-  connection: 'connecting' | 'connected' | 'reconnecting'
-  users?: GitLabUser[]
-  userId?: number
-  usersError: boolean
-  onSelectUser: (id: string) => void
-  onRetryUsers: () => void
+  connection?: 'connecting' | 'connected' | 'reconnecting'
+  onLogout?: () => void
+  loggingOut?: boolean
+  logoutError?: boolean
 }
 
-export function AppHeader({ connection, users, userId, usersError, onSelectUser, onRetryUsers }: AppHeaderProps) {
+export function AppHeader({ connection, onLogout, loggingOut, logoutError }: AppHeaderProps) {
   const { t } = useTranslation()
 
   return (
@@ -34,25 +31,30 @@ export function AppHeader({ connection, users, userId, usersError, onSelectUser,
           </svg>
           <span>ReviewSync</span>
         </div>
-        <div className={styles.profile}>
-          <label htmlFor="selected-user">{t('profile.label')}</label>
-          <select id="selected-user" value={userId ?? ''} disabled={!users?.length}
-            onChange={(event) => onSelectUser(event.target.value)}>
-            <option value="">{users ? t('profile.choose') : t('profile.loading')}</option>
-            {users?.map((user) => (
-              <option key={user.id} value={user.id}>{user.name} (#{user.id})</option>
-            ))}
-          </select>
-          {users?.length === 0 && <span>{t('profile.empty')}</span>}
-          {usersError && <button type="button" onClick={onRetryUsers}>{t('profile.retry')}</button>}
-        </div>
         <div className={styles['header-actions']}>
-          <div className={`${styles.connection} ${styles[`connection--${connection}`]}`} role="status">
-            <span className={styles['connection-dot']} aria-hidden="true" />
-            {t(`connection.${connection}`)}
-          </div>
+          {connection === 'reconnecting' && (
+            <div className={styles['connection-warning']} role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                <path d="M12 9v4m0 3h.01" />
+              </svg>
+              {t('connection.reconnecting')}
+            </div>
+          )}
           <ThemeSwitcher />
           <LanguageSwitcher />
+          {onLogout && (
+            <button className={styles.logout} type="button" onClick={onLogout} disabled={loggingOut}
+              aria-busy={loggingOut}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9" />
+              </svg>
+              {t('auth.signOut')}
+            </button>
+          )}
+          {logoutError && <span className={styles['logout-error']} role="alert">{t('auth.logoutError')}</span>}
         </div>
       </div>
     </header>
