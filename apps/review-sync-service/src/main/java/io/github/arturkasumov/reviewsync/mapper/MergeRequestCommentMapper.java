@@ -67,6 +67,7 @@ public class MergeRequestCommentMapper {
                 comment.getDiscussionId(),
                 comment.getAuthorId(),
                 comment.getAuthorName(),
+                comment.getAuthorAvatarUrl(),
                 comment.getBody(),
                 comment.getCreatedAt(),
                 comment.getFilePath(),

@@ -93,4 +93,6 @@ public class MergeRequestCommentEntity implements Persistable<Long> {
     public String getAuthorName() {
         return author.getName();
     }
+
+    public String getAuthorAvatarUrl() { return author.getAvatarUrl(); }
 }

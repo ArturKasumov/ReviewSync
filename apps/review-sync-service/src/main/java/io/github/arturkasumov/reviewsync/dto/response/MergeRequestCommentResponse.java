@@ -7,6 +7,7 @@ public record MergeRequestCommentResponse(
         String discussionId,
         Long authorId,
         String authorName,
+        String authorAvatarUrl,
         String body,
         Instant createdAt,
         String filePath,
